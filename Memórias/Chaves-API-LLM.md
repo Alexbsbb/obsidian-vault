@@ -7,6 +7,7 @@ origem: Hermes-Agent
 
 ## Visão geral
 Documentação das chaves de API exportadas do `freellmapi` em 31/10/2026. Contém credenciais para múltiplos provedores de modelos de linguagem.
+Atualizado em 01/12/2026 com provedores adicionados via dashboard (gerente de equipe).
 
 ## Plataformas e chaves
 
@@ -40,12 +41,22 @@ Documentação das chaves de API exportadas do `freellmapi` em 31/10/2026. Cont�
 | unorouter | `sk-VJtyX...` | |
 | xkiro | `sk-xt-...` | Dois tokens |
 | xkiro | `sk-xt-...` | *Paula* (rótulo) |
+| requesty | `rqsty-sk-...` | Adicionado 01/12/2026 |
+| cohere | `cohere_...` | Trial key (free, limitado) |
+| mistral | `mstrl_...` | Chave criada no console |
+| cheapllm.shop | `sk-cheap-...` | Chave grátis; catálogo ainda sem modelos |
+| bazaarlink | `sk-bl-...` | Chave via login Google |
+| puter | `eyJhbGci...` | Token de API dedicado |
+| AI SENSE | keyless | Adicionado 01/12/2026 |
+
+## Contagem atual
+**60 de 94** provedores configurados no FreeLLMAPI (dashboard).
 
 ## Aviso de segurança
 - **Não compartilhe estas chaves publicamente** - podem ser usadas para acessar serviços pagos ou gerar custos indesejados
 - As chaves `kilo` usam autenticação JWT
 - O provedor `openrouter` tem chave gratuita (`:free`) disponível
-- Verificar periodamente se as chaves ainda são válidas
+- Verificar periodicamente se as chaves ainda são válidas
 
 ## Próximos passos
 - Testar conexão com provedores principais (openrouter, groq, google)
