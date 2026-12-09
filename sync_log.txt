@@ -1,1 +1,4 @@
 [09/12/2026  9:39:17,79] ==== Sync iniciado ==== 
+warning: in the working copy of 'sync_obsidian.bat', LF will be replaced by CRLF the next time Git touches it
+[09/12/2026  9:39:22,97] OK: sincronizacao concluida. 
+[09/12/2026  9:40:01,32] ==== Sync iniciado ==== 
