@@ -6,6 +6,7 @@ processo: "007110/2026"
 orgao: "Secretaria Municipal de Tecnologia e Inovação - SEMTI"
 valor_estimado_etp: "R$ 1.152.000,00"
 valor_certidao_semsugec: "R$ 1.282.100,00 (sujeito a saneamento - R01)"
+valor_quadro_comparativo_tr: "R$ 1.424.145,80 (Quadro Comparativo nº 000097/2026)"
 arquivo_docx: "[[MAPA DE RISCOS - PROCESSO 007110-2026.docx]]"
 auditoria_vinculada: "[[007110-2026 - Auditoria e Pontos de Saneamento]]"
 origem: Antigravity
@@ -17,7 +18,7 @@ origem: Antigravity
 **Órgão Requisitante:** Secretaria Municipal de Tecnologia e Inovação (SEMTI) – Município de Sooretama/ES  
 **Fase Atual:** Fase de Planejamento (Pós-ETP / Pós-Pesquisa de Preços / Pré-Termo de Referência)  
 **Objeto:** Contratação de empresa(s) especializada(s) em telecomunicações em 6 lotes e 11 itens (Link Principal 2 Gbps; Link Backup 2 Gbps em rota física diversa vedada adjudicação ao vencedor do Lote 1; Satélite órbita baixa LEO veicular 20 pts; Satélite órbita baixa LEO fixo rural 20 pts; Interligação fibra óptica 300 Mbps em 6 faixas; Serviço gerenciado de Wi-Fi público gratuito em praças Wi-Fi 6 com portal cativo LGPD e logs por 1 ano — 50 pts).  
-**Estimativa de Valor:** R$ 1.152.000,00 (DFD/ETP) | R$ 1.282.100,00 (Certidão SEMSUGEC nº 000043/2026 — sujeita a saneamento prévio conforme Risco R01)  
+**Estimativa de Valor:** R$ 1.424.145,80 (Média Aritmética Simples / Mediana do Quadro Comparativo nº 000097/2026 — adotada no TR) | Referências anteriores nos autos: R$ 1.152.000,00 (DFD/ETP) e R$ 1.282.100,00 (Certidão SEMSUGEC nº 000043/2026 — vide Risco R01)  
 **Modalidade / Regime:** Pregão Eletrônico (Menor Preço por Lote) | Prestação de Serviços Contínuos (12 meses, prorrogáveis arts. 106/107 — vide Risco R02)
 
 > 📄 **Documento Oficial com Timbre de Sooretama (DOCX — 10 páginas):** [MAPA DE RISCOS - PROCESSO 007110-2026.docx](file:///E:/CofreObsidian/Memórias/Prefeitura%20-%20Modelos%20e%20Fluxos%20de%20Processo/MAPA%20DE%20RISCOS%20-%20PROCESSO%20007110-2026.docx)  
