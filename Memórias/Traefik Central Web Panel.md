@@ -1,19 +1,29 @@
 ---
 tags: [memoria, traefik, docker, swarm, web-panel, rustdesk]
-data: 2026-12-09
+data: 2026-12-10
 origem: Antigravity
 ---
 
 # Traefik Central Web Panel & RustDesk
 
+## Produção e Repositório
+- **URL de produção:** `https://paineltraefik.riquest.com.br`
+- **Repositório:** `https://github.com/alexbuzatto/instaladortraefikcentral.git` (`E:\instaladortraefikcentral`)
+- **Build sem GHCR/GitHub pago:** a Opção `12` (`Gerenciar Painel Web`) do `traefikcentral.sh` baixa o tarball público do branch `main`, faz o build local na máquina como `traefik-central-panel:local`, publica via `docker stack deploy --resolve-image never` e limpa automaticamente imagens/cache antigos (`limpar_imagens_antigas_painel`) após atingir `1/1`.
+
 ## RustDesk no Traefik Central
-- Adicionado suporte ao roteamento TCP/UDP dedicado do RustDesk (`21115/tcp`, `21116/tcp`, `21116/udp`, `21117/tcp`, opcional `21118-21119/tcp`) em `E:\instaladortraefikcentral\traefikcentral.sh` (`dynamic-config/rustdesk.yml` + `# BEGIN RUSTDESK ENTRYPOINTS/PORTS` em `mode: host`), seguindo o padrão do `go2rtc`.
-- Stack Swarm do RustDesk corrigida em `E:\Rustdesk\docker-stack.yml` (sem labels HTTP do Traefik, portas `mode: host`, `hbbs -r rustdeskhbbr.riquest.com.br:21117 -k _` e `hbbr -k _`).
+- Suporte ao roteamento TCP/UDP dedicado do RustDesk (`21115/tcp`, `21116/tcp`, `21116/udp`, `21117/tcp`, opcional `21118-21119/tcp`) em `E:\instaladortraefikcentral\traefikcentral.sh` e no módulo **Serviços TCP/UDP** do painel web (`dynamic-config/rustdesk.yml` + `# BEGIN RUSTDESK ENTRYPOINTS/PORTS` em `mode: host`).
+- Atualização de serviços TCP/UDP (`go2rtc` e `RustDesk`) no Swarm via `docker service inspect` + `docker service update` mantendo intactos os mounts e as portas `80`/`443`/`8080` originais do serviço `traefik-central_traefik-central`.
+- **Teste ao vivo na tela Serviços TCP/UDP:** verifica conexões TCP (`21115`, `21116`, `21117`, `21118`, `21119`) e sonda real **UDP `21116`** enviando pacote protobuf `RegisterPeer` (`0x3a` esperado).
+- **Gerador 1-clique:** salva domínio ID, Relay, API e Key em `{PANEL_DATA_DIR}/rustdesk_client.json` e gera a string de importação (`--config`).
 
 ## Painel Web Multiusuário (`E:\instaladortraefikcentral\web-panel\`)
 - **Backend:** FastAPI + SQLite (`panel.db`, WAL + FK) + bcrypt + PyJWT (`tc_panel_token` HttpOnly) + Docker CLI + OpenSSL.
 - **Compatibilidade 1:1:** lê e grava diretamente `/root/traefik-central/` (`docker-compose.yml`, `servers.yml`, `go2rtc.yml`, `rustdesk.yml`) com `config_lock` (`fcntl.flock`), backups `.bak.*` e rollback automático.
+- **SSL & DNS:** combina leitura de `acme.json` (todos os resolvers e caminhos candidatos, identificando o container Traefik via label `com.docker.swarm.service.name=traefik-central_traefik-central`) com **sonda TLS paralela na porta `443`** para domínios atrás de proxy Cloudflare (ex.: Google Trust Services / WE1).
 - **RBAC:** `super_admin` (Master) controla usuários, servidores, `go2rtc`, `RustDesk`, SSL/DNS, diagnóstico, logs e backups; `user` acessa apenas servidores liberados com permissões granulares (`can_view`, `can_add_domains`, `can_remove_domains`).
-- **Frontend:** React + TypeScript + Tailwind CSS (paleta azul, tema claro e escuro com toggle).
-- **Imagem Docker:** `ghcr.io/alexbuzatto/traefik-central-panel:v1.0.0` (build multi-stage validado localmente).
-- **Instalador:** Opção `12` (`Gerenciar Painel Web`) e pergunta opcional ao final da Opção `1` em `E:\instaladortraefikcentral\traefikcentral.sh`.
+- **Frontend:** React + TypeScript + Tailwind CSS (paleta azul, tema claro e escuro).
+
+## Relacionados
+- [[Memórias/RustDesk Server|RustDesk Server + Painel Web + GPO]]
+- [[00 - Início|Início — Cofre do Conhecimento]]

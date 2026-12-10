@@ -23,6 +23,8 @@ Conhecimento importado do **Hermes** (memórias + skills).
 - [[Memórias/Git-Obsidian-Sync|Git Obsidian Sync]]
 - [[Memórias/Arquitetura-Cerebro-Obsidian|Arquitetura Cérebro Obsidian]]
 - [[Memórias/Integracao-Antigravity-Obsidian|Integração Antigravity]]
+- [[Memórias/RustDesk Server|RustDesk Server + API Web + GPO]]
+- [[Memórias/Traefik Central Web Panel|Traefik Central Web Panel]]
 
 ## 🛠️ Skills
 
