@@ -67,3 +67,11 @@ Acessar `https://rustdesk.riquest.com.br/_admin/` com usuário `admin` e alterar
 - **Key:** conteúdo completo de `id_ed25519.pub`
 
 > Se clientes ficarem online (verde) mas travarem ao abrir a sessão remota atrás do Traefik Central, definir `ALWAYS_USE_RELAY=Y` no serviço `rustdesk_hbbs`.
+
+## Deploy Automatizado via GPO (Windows / Active Directory)
+
+- **Script PowerShell (Startup Script como `SYSTEM`):** `e:\Rustdesk\gpo\Deploy-RustDesk.ps1`
+- **Guia de implantação AD/GPO:** `e:\Rustdesk\gpo\README-GPO.md`
+- **Comportamento:** instala `.exe` (`--silent-install`) ou `.msi` (`/qn`), garante serviço `RustDesk`, aplica `rustdesk.riquest.com.br` / `rustdeskhbbr.riquest.com.br` / API / `Key` via `--config` e `C:\Windows\ServiceProfiles\LocalService\AppData\Roaming\RustDesk\config\RustDesk2.toml` (UTF-8 sem BOM), define senha permanente padrão (`--password`) com `verification-method = 'use-permanent-password'` e `approve-mode = 'password'`.
+- **Segurança de compartilhamento:** usar compartilhamento oculto dedicado (ex.: `\\SERVIDOR\DeployRustDesk$`) com leitura restrita a **`Domain Computers`** + **`Domain Admins`** (removendo `Authenticated Users` / `Users` / `Everyone`) para evitar exposição da senha padrão contida no script.
+- **Idempotência e logs:** salva hash SHA-256 em `C:\ProgramData\RustDesk-Deploy\config.hash` (só reaplica se a configuração/senha mudar) e registra execução + ID local em `C:\ProgramData\RustDesk-Deploy\deploy.log`.
