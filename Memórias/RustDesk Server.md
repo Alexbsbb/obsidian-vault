@@ -304,18 +304,18 @@ $ErrorActionPreference = 'Stop'
 # ==============================================================================
 # CONFIGURACAO (EDITE OS 3 CAMPOS MARCADOS ANTES DE PUBLICAR NA GPO)
 # ==============================================================================
-$InstallerPath      = "\\SEU-SERVIDOR\DeployRustDesk$\rustdesk.exe"  # Aceita .exe ou .msi
-$IdServer           = "rustdesk.riquest.com.br"
-$RelayServer        = "rustdeskhbbr.riquest.com.br"
-$ApiServer          = "https://rustdesk.riquest.com.br"
-$PublicKey          = "COLE_AQUI_A_CHAVE_ID_ED25519_PUB"
-$PermanentPassword  = "COLE_AQUI_A_SENHA_PADRAO_FORTE"
+$InstallerPath      = '\\SEU-SERVIDOR\DeployRustDesk$\rustdesk.exe'  # Aceita .exe ou .msi
+$IdServer           = 'rustdesk.riquest.com.br'
+$RelayServer        = 'rustdeskhbbr.riquest.com.br'
+$ApiServer          = 'https://rustdesk.riquest.com.br'
+$PublicKey          = 'COLE_AQUI_A_CHAVE_ID_ED25519_PUB'
+$PermanentPassword  = 'COLE_AQUI_A_SENHA_PADRAO_FORTE'
 
 # Metodos de verificacao e aprovacao:
 #   $VerificationMethod: "use-permanent-password" | "use-both-passwords" | "use-temporary-password"
 #   $ApproveMode:        "password" | "password-click" | "click"
-$VerificationMethod = "use-permanent-password"
-$ApproveMode        = "password"
+$VerificationMethod = 'use-permanent-password'
+$ApproveMode        = 'password'
 
 # Altere para $true apenas se quiser forcar reaplicacao ignorando o hash salvo
 $ForceReapply       = $false
@@ -386,10 +386,14 @@ function New-RustDeskConfigString {
         [string]$Api,
         [string]$Key
     )
-    $json = '{"host":"' + (Escape-JsonString $HostServer) +
-            '","relay":"' + (Escape-JsonString $Relay) +
-            '","api":"' + (Escape-JsonString $Api) +
-            '","key":"' + (Escape-JsonString $Key) + '"}'
+    $parts = New-Object System.Collections.Generic.List[string]
+    [void]$parts.Add('"host":"' + (Escape-JsonString $HostServer) + '"')
+    [void]$parts.Add('"relay":"' + (Escape-JsonString $Relay) + '"')
+    if (-not [string]::IsNullOrWhiteSpace($Api)) {
+        [void]$parts.Add('"api":"' + (Escape-JsonString $Api) + '"')
+    }
+    [void]$parts.Add('"key":"' + (Escape-JsonString $Key) + '"')
+    $json = '{' + ([string]::Join(',', $parts.ToArray())) + '}'
     $bytes = $Utf8NoBom.GetBytes($json)
     $b64 = [Convert]::ToBase64String($bytes).TrimEnd('=')
     $chars = $b64.ToCharArray()
@@ -407,7 +411,7 @@ function Set-RustDeskToml {
     param(
         [string]$Path,
         [hashtable]$RootSettings,
-        [hashtable]$OptionsSettings
+        [System.Collections.Specialized.OrderedDictionary]$OptionsSettings
     )
     $lines = New-Object System.Collections.Generic.List[string]
     if (Test-Path -LiteralPath $Path) {
@@ -445,7 +449,7 @@ function Set-RustDeskToml {
                 $val = Escape-TomlSingleQuoted $RootSettings[$keyName]
                 $lines[$i] = "$keyName = '$val'"
                 $rootUpdated[$keyName] = $true
-            } elseif ($optionsStart -ge 0 -and $i -gt $optionsStart -and $i -lt $optionsEnd -and $OptionsSettings.ContainsKey($keyName)) {
+            } elseif ($optionsStart -ge 0 -and $i -gt $optionsStart -and $i -lt $optionsEnd -and $OptionsSettings.Contains($keyName)) {
                 $val = Escape-TomlSingleQuoted $OptionsSettings[$keyName]
                 $lines[$i] = "$keyName = '$val'"
                 $optUpdated[$keyName] = $true
@@ -613,17 +617,20 @@ try {
     $optionsMap = [ordered]@{
         "custom-rendezvous-server" = $IdServer
         "relay-server"             = $RelayServer
-        "api-server"               = $ApiServer
-        "key"                      = $PublicKey
-        "verification-method"      = $VerificationMethod
-        "approve-mode"             = $ApproveMode
     }
+    if (-not [string]::IsNullOrWhiteSpace($ApiServer)) {
+        $optionsMap["api-server"] = $ApiServer
+    }
+    $optionsMap["key"] = $PublicKey
+    $optionsMap["verification-method"] = $VerificationMethod
+    $optionsMap["approve-mode"] = $ApproveMode
     Write-Log "Gravando '$TomlPath' (UTF-8 sem BOM)..."
     Set-RustDeskToml -Path $TomlPath -RootSettings $rootMap -OptionsSettings $optionsMap
 
     # 5. Definir senha permanente padrao
     Write-Log "Aplicando senha permanente via --password..."
-    Start-Process -FilePath $RustDeskExe -ArgumentList "--password `"$PermanentPassword`"" -Wait -NoNewWindow
+    $escapedPwd = $PermanentPassword.Replace('"', '\"')
+    Start-Process -FilePath $RustDeskExe -ArgumentList "--password `"$escapedPwd`"" -Wait -NoNewWindow
 
     # 6. Reiniciar servico para efetivar configuracao e senha
     $currentSvc = Get-RustDeskService
