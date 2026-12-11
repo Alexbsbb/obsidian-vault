@@ -80,11 +80,9 @@ docker volume create rustdesk_api_data
 *(O volume `rustdesk_data` e a rede `rede_cidade` já existem.)*
 
 ### Deploy / Atualização no Portainer
-Antes de atualizar o serviço `rustdesk_api` com a versão 100% em Português (`rustdesk-api-ptbr:local`), envie a imagem local buildada na workstation para `root@192.168.25.230`:
-```powershell
-e:\Rustdesk\rustdesk-api-ptbr\deploy-servidor.ps1
-```
-Em seguida, cole **todo** o YAML abaixo em **Stacks → editar stack → Editor**, **DESMARQUE `Re-pull image`** (pois `rustdesk-api-ptbr:local` é imagem local, não vem do Docker Hub) e clique em **Update the stack**:
+A imagem traduzida 100% para Português (`pt-BR`) está publicada no GHCR como **`ghcr.io/alexbuzatto/rustdesk-api-ptbr:v1.0.0`** (e `:latest`). Certifique-se de que o pacote está como **Public** no GitHub (`https://github.com/users/alexbuzatto/packages/container/rustdesk-api-ptbr/settings`).
+
+Cole **todo** o YAML abaixo em **Stacks → editar stack → Editor**, marque **Re-pull image** e clique em **Update the stack**:
 
 ```yaml
 version: "3.8"
@@ -180,7 +178,7 @@ services:
 ## --------------------------- API --------------------------- ##
 
   rustdesk_api:
-    image: rustdesk-api-ptbr:local
+    image: ghcr.io/alexbuzatto/rustdesk-api-ptbr:v1.0.0
 
     volumes:
       - rustdesk_api_data:/app/data
@@ -672,7 +670,8 @@ O repositório oficial `lejianwen/rustdesk-api` inclui apenas 7 idiomas (`en`, `
 - **Backend Go (`resources/i18n/pt_BR.toml`):** 34 mensagens de erro/status traduzidas.
 - **Frontend Vue 3 + Element Plus (`src/utils/i18n/pt_BR.json`, `patches/i18n.js`, `patches/app.js`, `patches/index.html`):** 183 chaves traduzidas, `pt-BR` como idioma padrão e primeiro item do seletor, locale oficial `element-plus/es/locale/lang/pt-br`.
 - **Templates (`patches/hello.html`, `patches/oauth_fail.html`, `patches/oauth_success.html`):** boas-vindas e telas OAuth traduzidas.
-- **Envio para o servidor:** `e:\Rustdesk\rustdesk-api-ptbr\deploy-servidor.ps1` usa `docker save rustdesk-api-ptbr:local | ssh root@192.168.25.230 "docker load && docker image prune -f"`.
+- **Imagem publicada no GHCR:** `ghcr.io/alexbuzatto/rustdesk-api-ptbr:v1.0.0` (e `:latest`) — marcar visibilidade **Public** nas configurações do pacote no GitHub para pull anônimo no Swarm/Portainer.
+- **Envio alternativo offline via SSH:** `e:\Rustdesk\rustdesk-api-ptbr\deploy-servidor.ps1` usa `docker save rustdesk-api-ptbr:local | ssh root@192.168.25.230 "docker load && docker image prune -f"`.
 
 ## 7. Relacionados
 - [[Memórias/Traefik Central Web Panel|Traefik Central Web Panel]]
