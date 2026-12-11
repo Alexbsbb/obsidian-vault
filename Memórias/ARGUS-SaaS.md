@@ -25,11 +25,13 @@ origem: Antigravity
   - Chaves de API de IA (`OPENAI`, `GEMINI`, `ANTHROPIC` e `OPENAI_COMPATIBLE` personalizado com `aiBaseUrl`, `aiModel`, `aiCustomName` e chave opcional) criptografadas com AES-256-GCM em `src/lib/crypto.ts`.
   - Telas: `/login`, `/dashboard`, `/scan/[id]`, `/perfil`, `/admin`.
 - **Motor de Auditoria (`src/lib/scanners/`):**
-  - `url-scanner.ts`: Headers (CSP, HSTS, X-Frame-Options, X-Content-Type-Options), CORS, flags de cookies (`HttpOnly`, `Secure`, `SameSite`), rotas sensíveis (`.env`, `.git/config`, `/swagger`, `/api-docs`, `/openapi.json`, `/graphql`), vazamento de segredos em HTML/JS e acesso não autenticado em `/api/*`.
-  - `folder-scanner.ts`: Segredos hardcoded, `.env`, strings de conexão e regras inseguras para Electron, Tauri, Node/Next/Express, Python e SQLite.
-  - `skills/`: Registro extensível (`types.ts`, `registry.ts`, `README.md`) preparado para integrações futuras via MCP ou CLI.
+  - `url-scanner.ts`: Headers (CSP + análise de diretivas inseguras, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, COOP), CORS, flags de cookies, inspeção passiva de JWT (`alg: none`, sem `exp`, claims sensíveis), rotas sensíveis (`.env`, `.git/config`, `/swagger`, `/api-docs`, `/openapi.json`, `/graphql` introspection), `/robots.txt`, segredos em HTML/JS e acesso não autenticado em `/api/*`.
+  - `folder-scanner.ts`: Detecção de stack (Next.js, React, Vite, Express, NestJS, Electron, Tauri, Prisma, Supabase, Firebase, Python, Rust, Docker, SQLite), contexto de código (±10 linhas mascarado), `.argusignore`, segredos hardcoded, `NEXT_PUBLIC_*`/`VITE_*`/`REACT_APP_*` sensíveis, Supabase RLS em `.sql`, `firestore.rules`, Prisma `$queryRawUnsafe`/`$executeRawUnsafe`, Docker root user, Electron, Tauri, Node, Python e SQLite.
+  - `skills/`: Registro extensível + skill nativa `osv-sca.ts` consultando a API OSV.dev (`package-lock.json`, `package.json`, `requirements.txt`, `Cargo.lock`).
+- **Telemetria, Score, Diff & Triagem (`src/lib/scans/`):**
+  - Streaming SSE em tempo real (`POST /api/scans/stream`), Security Score `0–100`, comparação entre re-scans (`diff.ts`), supressão persistente (`SuppressedFinding` para `FALSE_POSITIVE` / `ACCEPTED_RISK` via `PATCH /api/vulnerabilities/[id]`) e exportação `.md`/`.json`.
 - **Geração de Prompts (`src/lib/ai/`):**
-  - Schema JSON estrito validado por Zod (`schema.ts`) com fallback determinístico (`LOCAL_ENGINE`) caso não haja chave configurada ou ocorra erro na LLM.
+  - Schema JSON estrito validado por Zod (`schema.ts`) com contexto de código + stack detectada e fallback determinístico (`LOCAL_ENGINE`).
 
 ## Comandos Principais
 
