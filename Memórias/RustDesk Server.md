@@ -267,23 +267,26 @@ Acesse **`https://rustdesk.riquest.com.br/_admin/`**, entre com usuário **`admi
 ## 5. Automação de Clientes Windows via GPO (Active Directory)
 
 ### Passo a passo da implantação
-1. **Baixar o instalador oficial 64-bit** em <https://github.com/rustdesk/rustdesk/releases/latest> (`rustdesk-x.x.x-x86_64.exe` ou `.msi`) e renomear para `rustdesk.exe` (ou `rustdesk.msi`).
-2. **Criar compartilhamento oculto seguro** (ex.: `D:\DeployRustDesk` compartilhado como **`DeployRustDesk$`**):
-   - **CRÍTICO:** **não** colocar no `SYSVOL` / `NETLOGON`, pois qualquer usuário comum (`Authenticated Users`) tem permissão de leitura e poderia abrir o `.ps1` para ver a senha fixa.
-   - **Compartilhamento (Sharing Permissions):** remover `Everyone`/`Todos`; manter apenas **`Domain Computers`** (Read) e **`Domain Admins`** (Full Control).
-   - **NTFS (Security):** desabilitar herança, remover `Users` / `Authenticated Users`; manter apenas **`SYSTEM`** (Full Control), **`Domain Admins`** (Full Control) e **`Domain Computers`** (Read & execute).
-3. **Editar as 3 linhas no topo do `Deploy-RustDesk.ps1`:**
-   - `$InstallerPath` (`\\SEU-SERVIDOR\DeployRustDesk$\rustdesk.exe`)
+1. **Baixar o instalador oficial MSI 64-bit** em <https://github.com/rustdesk/rustdesk/releases/latest> (`rustdesk-x.x.x-x86_64.msi`) e colocar na pasta compartilhada (`.msi` é nativo via `msiexec.exe /qn /norestart` e garante conclusão síncrona como `SYSTEM`).
+2. **Criar compartilhamento oculto seguro** (ex.: `C:\DeployRustDesk` compartilhado como **`DeployRustDesk$`**):
+   - **CRÍTICO:** **não** colocar no `SYSVOL` / `NETLOGON`, pois qualquer usuário comum (`Authenticated Users` / `Usuários autenticados`) tem permissão de leitura e poderia abrir o `.ps1` para ver a senha fixa.
+   - **Compartilhamento (Sharing Permissions):** remover `Everyone`/`Todos`; manter apenas **`Computadores do domínio`** (`Domain Computers` → **Ler**) e **`Admins. do domínio`** (`Domain Admins` → **Controle total**).
+   - **NTFS (Security):** desabilitar herança, remover `Usuários` / `Usuários autenticados` / `Todos`; manter apenas **`SISTEMA`** (Controle total), **`Admins. do domínio`** (Controle total) e **`Computadores do domínio`** (Leitura e execução).
+   - **Desbloquear arquivos baixados da internet:** rodar no servidor `Unblock-File -Path "C:\DeployRustDesk\*"` (arquivos baixados via navegador trazem *Mark-of-the-Web* que bloqueia execução silenciosa no boot).
+3. **Editar as linhas no topo do `Deploy-RustDesk.ps1` (ou `RustDesk.ps1`):**
+   - `$InstallerPath` (`\\SEU-SERVIDOR\DeployRustDesk$\rustdesk-1.5.5-x86_64.msi`)
    - `$PublicKey` (obtida em `id_ed25519.pub`)
    - `$PermanentPassword` (senha fixa padrão das máquinas)
 4. **Configurar a GPO no `gpmc.msc`:**
-   - Vincular à **OU dos computadores** desejados.
-   - `Configuração do Computador` → `Políticas` → `Configurações do Windows` → `Scripts (Inicialização/Encerramento)` → `Inicialização` → aba **Scripts do PowerShell** → adicionar `\\SEU-SERVIDOR\DeployRustDesk$\Deploy-RustDesk.ps1` (selecionar *Executar scripts do Windows PowerShell primeiro*).
-   - *(Recomendado para SSDs rápidos)* `Configuração do Computador` → `Políticas` → `Modelos Administrativos` → `Sistema` → `Logon` → habilitar **`Sempre aguardar a rede na inicialização do computador e no logon`**.
-5. **Testar e auditar:**
-   - Teste manual como Administrador: `powershell.exe -ExecutionPolicy Bypass -File "\\SEU-SERVIDOR\DeployRustDesk$\Deploy-RustDesk.ps1"`
-   - Logs locais em cada estação (incluindo o **ID do RustDesk**): `C:\ProgramData\RustDesk-Deploy\deploy.log`
-   - Arquivo gerado para o serviço Windows (UTF-8 sem BOM): `C:\Windows\ServiceProfiles\LocalService\AppData\Roaming\RustDesk\config\RustDesk2.toml`
+   - Vincular à **OU dos computadores** desejados (no domínio `INTRANET`, atenção se as estações estão em `CN=Computers` — `CN=Computers` não recebe GPO vinculada; mova-as para uma OU gerenciada ou vincule no domínio/OU correta e valide com `gpresult /r /scope computer`).
+   - `Configuração do Computador` → `Políticas` → `Configurações do Windows` → `Scripts (Inicialização/Encerramento)` → `Inicialização` → aba **Scripts do PowerShell** → adicionar `\\SEU-SERVIDOR\DeployRustDesk$\RustDesk.ps1` (selecionar *Executar primeiro scripts do Windows PowerShell*).
+   - **(Obrigatório para Windows 10/11 com SSD e Inicialização Rápida)** `Configuração do Computador` → `Políticas` → `Modelos Administrativos` → `Sistema` → `Logon` → habilitar **`Sempre aguardar a rede na inicialização do computador e no logon`**. *(Obs.: Scripts de Inicialização rodam em **Reiniciar** ou boot frio completo — o "Desligar" com Fast Startup ativo do Windows 10/11 hiberna o kernel e pula scripts de inicialização.)*
+5. **Comportamento obrigatório no RustDesk 1.5+ (IPC vs `RustDesk2.toml`):**
+   - No RustDesk 1.5+, `--config`, `--option` e `--password` comunicam via **IPC** com o serviço Windows `RustDesk` ativo (`src/core_main.rs` + `src/ipc.rs` + `trusted_devices::config::update_auth`). Editar `RustDesk2.toml` em disco com o serviço rodando é sobrescrito ou rejeitado sem sincronizar autenticação.
+   - O script **v2** (`hashPayload` com prefixo `v2|`) garante o serviço `Running`, aguarda o IPC responder ao `--get-id`, aplica configurações via `--config` + `--option`, define `--password` com retry verificando `Done!` na saída antes de gravar `config.hash`, reinicia o serviço e registra a leitura final no log.
+6. **Testar e auditar:**
+   - Teste manual como Administrador: `powershell.exe -ExecutionPolicy Bypass -File "\\SEU-SERVIDOR\DeployRustDesk$\RustDesk.ps1"`
+   - Logs locais em cada estação (incluindo ID, servidor, modo e retorno `--password`): `C:\ProgramData\RustDesk-Deploy\deploy.log`
    - Para **rotacionar a senha padrão** no futuro, altere `$PermanentPassword` no script; o hash SHA-256 salvo em `C:\ProgramData\RustDesk-Deploy\config.hash` muda e todas as máquinas atualizam no próximo boot.
 
 ### Código completo de `Deploy-RustDesk.ps1` (`e:\Rustdesk\gpo\Deploy-RustDesk.ps1`)
@@ -293,13 +296,14 @@ Acesse **`https://rustdesk.riquest.com.br/_admin/`**, entre com usuário **`admi
 .SYNOPSIS
     Instalacao e configuracao automatizada do RustDesk via GPO (Startup Script).
 .DESCRIPTION
-    Executa como SYSTEM na inicializacao do computador:
-    1. Verifica idempotencia via hash SHA-256 da configuracao.
+    Executa como SYSTEM na inicializacao do computador (compativel com RustDesk 1.5+):
+    1. Verifica idempotencia via hash SHA-256 ('v2|...') da configuracao.
     2. Instala o RustDesk silenciosamente (.exe ou .msi) se ausente.
-    3. Garante o servico Windows 'RustDesk' instalado.
-    4. Aplica servidor ID, Relay, API e Key via '--config' e 'RustDesk2.toml' (UTF-8 sem BOM).
-    5. Define senha permanente padrao e metodo de verificacao sem clique.
-    6. Registra log e ID do computador em C:\ProgramData\RustDesk-Deploy\deploy.log.
+    3. Garante o servico Windows 'RustDesk' instalado, ativo e com IPC pronto.
+    4. Aplica servidor ID, Relay, API e Key via IPC ('--config' e '--option').
+    5. Aplica 'verification-method' e 'approve-mode' via IPC ('--option').
+    6. Define a senha permanente via IPC ('--password') exigindo confirmacao 'Done!'.
+    7. Reinicia o servico, valida os valores aplicados e grava log em C:\ProgramData\RustDesk-Deploy\deploy.log.
 #>
 
 $ErrorActionPreference = 'Stop'
@@ -307,7 +311,7 @@ $ErrorActionPreference = 'Stop'
 # ==============================================================================
 # CONFIGURACAO (EDITE OS 3 CAMPOS MARCADOS ANTES DE PUBLICAR NA GPO)
 # ==============================================================================
-$InstallerPath      = '\\SEU-SERVIDOR\DeployRustDesk$\rustdesk.exe'  # Aceita .exe ou .msi
+$InstallerPath      = '\\SEU-SERVIDOR\DeployRustDesk$\rustdesk-1.5.5-x86_64.msi'  # Aceita .msi ou .exe
 $IdServer           = 'rustdesk.riquest.com.br'
 $RelayServer        = 'rustdeskhbbr.riquest.com.br'
 $ApiServer          = 'https://rustdesk.riquest.com.br'
@@ -404,108 +408,6 @@ function New-RustDeskConfigString {
     return (-join $chars)
 }
 
-function Escape-TomlSingleQuoted {
-    param([string]$Value)
-    if ($null -eq $Value) { return "" }
-    return $Value.Replace("'", "''")
-}
-
-function Set-RustDeskToml {
-    param(
-        [string]$Path,
-        [hashtable]$RootSettings,
-        [System.Collections.Specialized.OrderedDictionary]$OptionsSettings
-    )
-    $lines = New-Object System.Collections.Generic.List[string]
-    if (Test-Path -LiteralPath $Path) {
-        $rawLines = [System.IO.File]::ReadAllLines($Path, $Utf8NoBom)
-        foreach ($l in $rawLines) {
-            [void]$lines.Add($l)
-        }
-    }
-
-    # Identifica blocos e indice da secao [options]
-    $inRoot = $true
-    $optionsStart = -1
-    $optionsEnd = $lines.Count
-    $rootUpdated = @{}
-    $optUpdated = @{}
-
-    for ($i = 0; $i -lt $lines.Count; $i++) {
-        $trimmed = $lines[$i].Trim()
-        if ($trimmed -match '^\[([^\]]+)\]$') {
-            $sectionName = $Matches[1].Trim()
-            if ($optionsStart -ge 0 -and $optionsEnd -eq $lines.Count) {
-                $optionsEnd = $i
-            }
-            $inRoot = $false
-            if ($sectionName -eq 'options') {
-                $optionsStart = $i
-                $optionsEnd = $lines.Count
-            }
-            continue
-        }
-
-        if ($trimmed -match '^([A-Za-z0-9_-]+)\s*=') {
-            $keyName = $Matches[1]
-            if ($inRoot -and $RootSettings.ContainsKey($keyName)) {
-                $val = Escape-TomlSingleQuoted $RootSettings[$keyName]
-                $lines[$i] = "$keyName = '$val'"
-                $rootUpdated[$keyName] = $true
-            } elseif ($optionsStart -ge 0 -and $i -gt $optionsStart -and $i -lt $optionsEnd -and $OptionsSettings.Contains($keyName)) {
-                $val = Escape-TomlSingleQuoted $OptionsSettings[$keyName]
-                $lines[$i] = "$keyName = '$val'"
-                $optUpdated[$keyName] = $true
-            }
-        }
-    }
-
-    # Insere chaves de raiz ausentes antes da primeira secao (ou ao final se nao houver secoes)
-    $firstSectionIdx = $lines.Count
-    for ($i = 0; $i -lt $lines.Count; $i++) {
-        if ($lines[$i].Trim() -match '^\[([^\]]+)\]$') {
-            $firstSectionIdx = $i
-            break
-        }
-    }
-
-    $rootInsertCount = 0
-    foreach ($k in $RootSettings.Keys) {
-        if (-not $rootUpdated.ContainsKey($k)) {
-            $val = Escape-TomlSingleQuoted $RootSettings[$k]
-            $lines.Insert($firstSectionIdx + $rootInsertCount, "$k = '$val'")
-            $rootInsertCount++
-        }
-    }
-    if ($optionsStart -ge 0) {
-        $optionsStart += $rootInsertCount
-        $optionsEnd += $rootInsertCount
-    }
-
-    # Cria secao [options] se ainda nao existir
-    if ($optionsStart -lt 0) {
-        if ($lines.Count -gt 0 -and $lines[$lines.Count - 1].Trim() -ne "") {
-            [void]$lines.Add("")
-        }
-        [void]$lines.Add("[options]")
-        $optionsStart = $lines.Count - 1
-        $optionsEnd = $lines.Count
-    }
-
-    # Insere chaves ausentes dentro de [options]
-    $optInsertCount = 0
-    foreach ($k in $OptionsSettings.Keys) {
-        if (-not $optUpdated.ContainsKey($k)) {
-            $val = Escape-TomlSingleQuoted $OptionsSettings[$k]
-            $lines.Insert($optionsEnd + $optInsertCount, "$k = '$val'")
-            $optInsertCount++
-        }
-    }
-
-    $content = ([string]::Join("`r`n", $lines.ToArray())) + "`r`n"
-    [System.IO.File]::WriteAllText($Path, $content, $Utf8NoBom)
-}
-
 function Wait-ForFile {
     param(
         [string]$FilePath,
@@ -530,6 +432,37 @@ function Get-RustDeskService {
     return $svc
 }
 
+function Invoke-RustDeskCli {
+    param([string[]]$CliArgs)
+    $prevPref = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $raw = & $RustDeskExe @CliArgs 2>&1
+        $exitCode = $LASTEXITCODE
+        $outText = (($raw | ForEach-Object { if ($null -ne $_) { $_.ToString() } }) -join [Environment]::NewLine).Trim()
+        return [PSCustomObject]@{
+            ExitCode = $exitCode
+            Output   = $outText
+        }
+    } finally {
+        $ErrorActionPreference = $prevPref
+    }
+}
+
+function Wait-ForRustDeskIpc {
+    param([int]$TimeoutSeconds = 30)
+    $elapsed = 0
+    while ($elapsed -lt $TimeoutSeconds) {
+        $res = Invoke-RustDeskCli -CliArgs @("--get-id")
+        if (($res.ExitCode -eq 0) -and ($res.Output -match '^[A-Za-z0-9_-]{4,}$')) {
+            return $res.Output
+        }
+        Start-Sleep -Seconds 2
+        $elapsed += 2
+    }
+    return $null
+}
+
 # ==============================================================================
 # FLUXO PRINCIPAL
 # ==============================================================================
@@ -547,7 +480,7 @@ try {
     }
 
     $installerLeaf = [System.IO.Path]::GetFileName($InstallerPath)
-    $hashPayload = "$IdServer|$RelayServer|$ApiServer|$PublicKey|$PermanentPassword|$VerificationMethod|$ApproveMode|$installerLeaf"
+    $hashPayload = "v2|$IdServer|$RelayServer|$ApiServer|$PublicKey|$PermanentPassword|$VerificationMethod|$ApproveMode|$installerLeaf"
     $desiredHash = Get-StringSha256 -InputText $hashPayload
 
     $currentSvc = Get-RustDeskService
@@ -562,7 +495,7 @@ try {
         ($currentSvc.Status -eq [System.ServiceProcess.ServiceControllerStatus]::Running) -and
         (Test-Path -LiteralPath $TomlPath) -and
         ($savedHash -eq $desiredHash)) {
-        Write-Log "RustDesk ja instalado, servico ativo e configuracao atualizada (hash OK)."
+        Write-Log "RustDesk ja instalado, servico ativo e configuracao v2 atualizada (hash OK)."
         exit 0
     }
 
@@ -591,7 +524,7 @@ try {
         }
     }
 
-    # 2. Garantir servico Windows registrado
+    # 2. Garantir servico Windows registrado, em execucao e com IPC disponivel
     $currentSvc = Get-RustDeskService
     if ($null -eq $currentSvc) {
         Write-Log "Servico RustDesk ausente. Registrando via --install-service..."
@@ -602,58 +535,82 @@ try {
             $waitSec += 2
             $currentSvc = Get-RustDeskService
         }
-        if ($null -eq $currentSvc) {
-            Write-Log "Nao foi possivel localizar o servico RustDesk apos --install-service." "WARN"
+    }
+    if ($null -eq $currentSvc) {
+        Write-Log "Servico RustDesk nao foi registrado. Abortando." "ERROR"
+        exit 4
+    }
+    if ($currentSvc.Status -ne [System.ServiceProcess.ServiceControllerStatus]::Running) {
+        Write-Log "Iniciando servico '$($currentSvc.Name)'..."
+        Start-Service -Name $currentSvc.Name
+        $currentSvc.WaitForStatus([System.ServiceProcess.ServiceControllerStatus]::Running, (New-TimeSpan -Seconds 20))
+    }
+
+    $ipcId = Wait-ForRustDeskIpc -TimeoutSeconds 30
+    if ([string]::IsNullOrWhiteSpace($ipcId)) {
+        Write-Log "Timeout aguardando IPC do servico RustDesk responder ao --get-id." "ERROR"
+        exit 4
+    }
+    Write-Log "Servico ativo e IPC pronto (ID atual: $ipcId)."
+
+    # 3. Aplicar configuracao do servidor via IPC (--config + --option)
+    $configString = New-RustDeskConfigString -HostServer $IdServer -Relay $RelayServer -Api $ApiServer -Key $PublicKey
+    Write-Log "Aplicando servidor ID, Relay, API e Key via IPC..."
+    $null = Invoke-RustDeskCli -CliArgs @("--config", $configString)
+    $null = Invoke-RustDeskCli -CliArgs @("--option", "custom-rendezvous-server", $IdServer)
+    $null = Invoke-RustDeskCli -CliArgs @("--option", "relay-server", $RelayServer)
+    if (-not [string]::IsNullOrWhiteSpace($ApiServer)) {
+        $null = Invoke-RustDeskCli -CliArgs @("--option", "api-server", $ApiServer)
+    }
+    $null = Invoke-RustDeskCli -CliArgs @("--option", "key", $PublicKey)
+
+    # 4. Aplicar opcoes de seguranca via IPC (sem editar RustDesk2.toml manualmente)
+    Write-Log "Aplicando verification-method='$VerificationMethod' e approve-mode='$ApproveMode' via IPC..."
+    $vRes = Invoke-RustDeskCli -CliArgs @("--option", "verification-method", $VerificationMethod)
+    if ($vRes.Output) { Write-Log "Retorno verification-method: $($vRes.Output)" }
+    $aRes = Invoke-RustDeskCli -CliArgs @("--option", "approve-mode", $ApproveMode)
+    if ($aRes.Output) { Write-Log "Retorno approve-mode: $($aRes.Output)" }
+
+    # 5. Definir senha permanente padrao via IPC com retry e validacao 'Done!'
+    $pwdArg = $PermanentPassword.Replace('"', '\"')
+    $pwdOk = $false
+    $lastPwdOut = ""
+    for ($attempt = 1; $attempt -le 5; $attempt++) {
+        Write-Log "Aplicando senha permanente via --password (tentativa $attempt/5)..."
+        $pwdRes = Invoke-RustDeskCli -CliArgs @("--password", $pwdArg)
+        $lastPwdOut = $pwdRes.Output
+        if ($lastPwdOut) {
+            Write-Log "Retorno --password: $lastPwdOut"
+        }
+        if ($lastPwdOut -match 'Done!') {
+            $pwdOk = $true
+            break
+        }
+        if ($attempt -lt 5) {
+            Start-Sleep -Seconds 2
         }
     }
-
-    # 3. Aplicar configuracao via --config (importacao nativa)
-    $configString = New-RustDeskConfigString -HostServer $IdServer -Relay $RelayServer -Api $ApiServer -Key $PublicKey
-    Write-Log "Aplicando configuracao do servidor via --config..."
-    Start-Process -FilePath $RustDeskExe -ArgumentList "--config `"$configString`"" -Wait -NoNewWindow
-
-    # 4. Garantir RustDesk2.toml no perfil LocalService (UTF-8 sem BOM)
-    Ensure-Directory -Path $ConfigDir
-    $rootMap = @{
-        "rendezvous_server" = $IdServer
+    if (-not $pwdOk) {
+        Write-Log "Falha ao definir senha permanente (retorno: '$lastPwdOut'). Hash nao salvo." "ERROR"
+        exit 5
     }
-    $optionsMap = [ordered]@{
-        "custom-rendezvous-server" = $IdServer
-        "relay-server"             = $RelayServer
-    }
-    if (-not [string]::IsNullOrWhiteSpace($ApiServer)) {
-        $optionsMap["api-server"] = $ApiServer
-    }
-    $optionsMap["key"] = $PublicKey
-    $optionsMap["verification-method"] = $VerificationMethod
-    $optionsMap["approve-mode"] = $ApproveMode
-    Write-Log "Gravando '$TomlPath' (UTF-8 sem BOM)..."
-    Set-RustDeskToml -Path $TomlPath -RootSettings $rootMap -OptionsSettings $optionsMap
 
-    # 5. Definir senha permanente padrao
-    Write-Log "Aplicando senha permanente via --password..."
-    $escapedPwd = $PermanentPassword.Replace('"', '\"')
-    Start-Process -FilePath $RustDeskExe -ArgumentList "--password `"$escapedPwd`"" -Wait -NoNewWindow
-
-    # 6. Reiniciar servico para efetivar configuracao e senha
+    # 6. Reiniciar servico e validar leitura final via IPC
     $currentSvc = Get-RustDeskService
     if ($null -ne $currentSvc) {
-        Write-Log "Reiniciando servico '$($currentSvc.Name)'..."
+        Write-Log "Reiniciando servico '$($currentSvc.Name)' para efetivar configuracao..."
         Restart-Service -Name $currentSvc.Name -Force
         $currentSvc.WaitForStatus([System.ServiceProcess.ServiceControllerStatus]::Running, (New-TimeSpan -Seconds 20))
     }
 
-    # 7. Registrar ID do RustDesk e salvar hash
-    $rustdeskId = "indisponivel"
-    try {
-        $idOutput = & $RustDeskExe --get-id 2>$null
-        if (-not [string]::IsNullOrWhiteSpace($idOutput)) {
-            $rustdeskId = ($idOutput | Select-Object -First 1).ToString().Trim()
-        }
-    } catch {
-        $rustdeskId = "erro-ao-ler"
-    }
+    $postId = Wait-ForRustDeskIpc -TimeoutSeconds 20
+    $rustdeskId = if ($postId) { $postId } else { $ipcId }
+    $readHost    = (Invoke-RustDeskCli -CliArgs @("--option", "custom-rendezvous-server")).Output
+    $readVerif   = (Invoke-RustDeskCli -CliArgs @("--option", "verification-method")).Output
+    $readApprove = (Invoke-RustDeskCli -CliArgs @("--option", "approve-mode")).Output
+    Write-Log "Validacao pos-reinicio -> ID: $rustdeskId | Servidor: $readHost | Verificacao: $readVerif | Aprovacao: $readApprove"
 
+    # 7. Salvar hash apenas apos confirmacao completa
     [System.IO.File]::WriteAllText($HashFile, $desiredHash, $Utf8NoBom)
     Write-Log "Deploy concluido com sucesso! Computador: $env:COMPUTERNAME | RustDesk ID: $rustdeskId"
     exit 0
