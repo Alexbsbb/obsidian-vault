@@ -17,6 +17,7 @@ origem: Antigravity
 - **Teste ao vivo na tela Serviços TCP/UDP:** verifica conexões TCP (`21115`, `21116`, `21117`, `21118`, `21119`) e sonda real **UDP `21116`** enviando pacote protobuf `RegisterPeer` (`0x3a` esperado).
 - **Gerador 1-clique:** salva domínio ID, Relay, API e Key em `{PANEL_DATA_DIR}/rustdesk_client.json` e gera a string de importação (`--config`).
 - **Gerador GPO Windows (100% client-side):** na tela **Serviços TCP/UDP**, gera e baixa `Deploy-RustDesk.ps1` pré-preenchido com ID, Relay, API, Key e senha permanente padrão (processada apenas no navegador, nunca enviada ao backend) com proteção para `$` e aspas simples no PowerShell 5.1.
+- **Downloads Oficiais RustDesk:** endpoint `GET /api/services/rustdesk/releases` (cache de 1h no backend consultando `releases/latest` do GitHub) exibe botões diretos na tela **Serviços TCP/UDP** para Windows 64-bit (`.exe`/`.msi`), Windows 32-bit `x86`, Windows ARM64, macOS (Apple Silicon/Intel), Linux (`.deb`/`.rpm`/`.AppImage`) e Android (`.apk`).
 
 ## Painel Web Multiusuário (`E:\instaladortraefikcentral\web-panel\`)
 - **Backend:** FastAPI + SQLite (`panel.db`, WAL + FK) + bcrypt + PyJWT (`tc_panel_token` HttpOnly) + Docker CLI + OpenSSL.
