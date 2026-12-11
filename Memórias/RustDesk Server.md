@@ -80,7 +80,11 @@ docker volume create rustdesk_api_data
 *(O volume `rustdesk_data` e a rede `rede_cidade` já existem.)*
 
 ### Deploy / Atualização no Portainer
-Cole **todo** o YAML abaixo em **Stacks → editar stack → Editor**, marque **Re-pull image** e clique em **Update the stack**:
+Antes de atualizar o serviço `rustdesk_api` com a versão 100% em Português (`rustdesk-api-ptbr:local`), envie a imagem local buildada na workstation para `root@192.168.25.230`:
+```powershell
+e:\Rustdesk\rustdesk-api-ptbr\deploy-servidor.ps1
+```
+Em seguida, cole **todo** o YAML abaixo em **Stacks → editar stack → Editor**, **DESMARQUE `Re-pull image`** (pois `rustdesk-api-ptbr:local` é imagem local, não vem do Docker Hub) e clique em **Update the stack**:
 
 ```yaml
 version: "3.8"
@@ -176,7 +180,7 @@ services:
 ## --------------------------- API --------------------------- ##
 
   rustdesk_api:
-    image: lejianwen/rustdesk-api:latest
+    image: rustdesk-api-ptbr:local
 
     volumes:
       - rustdesk_api_data:/app/data
@@ -187,7 +191,7 @@ services:
 
     environment:
       - TZ=America/Sao_Paulo
-      - RUSTDESK_API_LANG=en
+      - RUSTDESK_API_LANG=pt-BR
       - RUSTDESK_API_ADMIN_TITLE=RustDesk Riquest
       - RUSTDESK_API_APP_WEB_CLIENT=1
       - RUSTDESK_API_RUSTDESK_ID_SERVER=rustdesk.riquest.com.br:21116
@@ -662,6 +666,14 @@ try {
 
 ---
 
-## 6. Relacionados
+## 6. Build Customizado 100% Português (`e:\Rustdesk\rustdesk-api-ptbr\`)
+
+O repositório oficial `lejianwen/rustdesk-api` inclui apenas 7 idiomas (`en`, `es`, `fr`, `ko`, `ru`, `zh_CN`, `zh_TW`). Foi criada uma build multi-stage local adicionando `pt-BR`:
+- **Backend Go (`resources/i18n/pt_BR.toml`):** 34 mensagens de erro/status traduzidas.
+- **Frontend Vue 3 + Element Plus (`src/utils/i18n/pt_BR.json`, `patches/i18n.js`, `patches/app.js`, `patches/index.html`):** 183 chaves traduzidas, `pt-BR` como idioma padrão e primeiro item do seletor, locale oficial `element-plus/es/locale/lang/pt-br`.
+- **Templates (`patches/hello.html`, `patches/oauth_fail.html`, `patches/oauth_success.html`):** boas-vindas e telas OAuth traduzidas.
+- **Envio para o servidor:** `e:\Rustdesk\rustdesk-api-ptbr\deploy-servidor.ps1` usa `docker save rustdesk-api-ptbr:local | ssh root@192.168.25.230 "docker load && docker image prune -f"`.
+
+## 7. Relacionados
 - [[Memórias/Traefik Central Web Panel|Traefik Central Web Panel]]
 - [[00 - Início|Início — Cofre do Conhecimento]]
