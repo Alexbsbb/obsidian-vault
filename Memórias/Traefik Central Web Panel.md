@@ -18,6 +18,7 @@ origem: Antigravity
 - **Gerador 1-clique:** salva domínio ID, Relay, API e Key em `{PANEL_DATA_DIR}/rustdesk_client.json` e gera a string de importação (`--config`).
 - **Gerador GPO Windows (100% client-side):** na tela **Serviços TCP/UDP**, gera e baixa `Deploy-RustDesk.ps1` pré-preenchido com ID, Relay, API, Key e senha permanente padrão (processada apenas no navegador, nunca enviada ao backend) com proteção para `$` e aspas simples no PowerShell 5.1.
 - **Downloads Oficiais RustDesk:** endpoint `GET /api/services/rustdesk/releases` (cache de 1h no backend consultando `releases/latest` do GitHub) exibe botões diretos na tela **Serviços TCP/UDP** para Windows 64-bit (`.exe`/`.msi`), Windows 32-bit `x86`, Windows ARM64, macOS (Apple Silicon/Intel), Linux (`.deb`/`.rpm`/`.AppImage`) e Android (`.apk`).
+- **Separação visual Servidor vs Clientes & Stack Swarm:** a tela **Serviços TCP/UDP** separa explicitamente **Etapa 1 · Configuração no Servidor** (Traefik Central TCP/UDP + gerador de Stack Docker Swarm `hbbs`/`hbbr`/Painel PT-BR + Guia de Portas/Firewalls) e **Etapa 2 · Configuração nos Computadores Clientes** (App Cliente, Downloads e GPO Windows), além de auto-detectar domínios RustDesk já cadastrados em `servers.yml` quando `rustdesk_client.json` ainda não foi salvo.
 
 ## Painel Web Multiusuário (`E:\instaladortraefikcentral\web-panel\`)
 - **Backend:** FastAPI + SQLite (`panel.db`, WAL + FK) + bcrypt + PyJWT (`tc_panel_token` HttpOnly) + Docker CLI + OpenSSL.
