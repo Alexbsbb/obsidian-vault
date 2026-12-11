@@ -67,6 +67,7 @@ add chain=dstnat protocol=tcp dst-port=21119 action=dst-nat to-addresses=<IP_TRA
   - **Remover** `rustdeskhbbr.riquest.com.br` das rotas HTTPS (não fala HTTP).
 - **Serviços TCP/UDP → RustDesk:**
   - **Ativo**, IP destino `192.168.25.230`, com portas Web Client (`21118`/`21119`) habilitadas.
+  - Entrypoint UDP `21116` configurado com **`--entrypoints.rustdesk-21116-udp.udp.timeout=120s`** (o padrão de `3s` do Traefik expirava o mapeamento NAT antes do heartbeat de ~30s do `hbbs`, causando erros intermitentes de `"Falha ao conectar ao servidor de rendezvous"`).
 
 ---
 
@@ -121,7 +122,7 @@ services:
 
     environment:
       - TZ=America/Sao_Paulo
-      - ALWAYS_USE_RELAY=N
+      - ALWAYS_USE_RELAY=Y
       - RUST_LOG=info
 
     deploy:
@@ -259,7 +260,7 @@ Acesse **`https://rustdesk.riquest.com.br/_admin/`**, entre com usuário **`admi
 - **Servidor API:** `https://rustdesk.riquest.com.br`
 - **Key:** conteúdo completo de `id_ed25519.pub`
 
-> **Dica de P2P atrás do proxy:** se os clientes ficarem online (ícone verde **Pronto**), mas travarem ao abrir a tela remota, altere `ALWAYS_USE_RELAY=Y` no serviço `rustdesk_hbbs` e atualize a stack no Portainer.
+> **Dica de performance atrás do Traefik Central:** `ALWAYS_USE_RELAY=Y` vem ativo por padrão na stack para evitar espera de ~9s tentando P2P entre VLANs/proxy reverso (abre sessões em ~1s via `hbbr`), combinado com `--entrypoints.rustdesk-21116-udp.udp.timeout=120s` no Traefik Central (padrão era `3s` contra heartbeat de ~30s do RustDesk) para eliminar timeouts intermitentes de rendezvous.
 
 ---
 
