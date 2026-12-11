@@ -29,7 +29,7 @@ Runbook autocontido com toda a arquitetura, portas, regras de firewall/MikroTik,
 
 ### Fluxo de Tráfego
 1. **Protocolo nativo RustDesk (TCP/UDP bruto):** Cliente → `170.83.214.246` → MikroTik DST-NAT → Traefik Central (`mode: host`, `dynamic-config/rustdesk.yml`) → `192.168.25.230` (`rustdesk_hbbs` / `rustdesk_hbbr` em `mode: host`).
-2. **Painel Web & API (`21114` HTTP por trás de HTTPS):** Cliente / Navegador → `https://rustdesk.riquest.com.br` (`443`) → Traefik Central → Traefik local de `srv-cidadeconectada` (`https://192.168.25.230:443`) → `rustdesk_api:21114` na rede `rede_cidade`.
+2. **Painel Web, API & Web Client WSS (`21114`, `21118`, `21119` por trás de HTTPS):** Cliente / Navegador → `https://rustdesk.riquest.com.br` (`443`) → Traefik Central → Traefik local de `srv-cidadeconectada` (`https://192.168.25.230:443`) → `rustdesk_api:21114` (rotas `/` e `/_admin/`) e WebSockets `wss://.../ws/id` → `rustdesk_hbbs:21118` e `wss://.../ws/relay` → `rustdesk_hbbr:21119` na rede `rede_cidade`. *(Sem essas labels `PathPrefix(/ws/id)` e `PathPrefix(/ws/relay)` com `priority=20` em `hbbs`/`hbbr`, o Web Client V2 bate em 404 na API.)*
 
 ---
 
@@ -135,6 +135,16 @@ services:
         limits:
           cpus: "0.5"
           memory: 256M
+      labels:
+        - traefik.enable=true
+        - traefik.http.routers.rustdesk_ws_id.rule=Host(`rustdesk.riquest.com.br`) && PathPrefix(`/ws/id`)
+        - traefik.http.routers.rustdesk_ws_id.entrypoints=websecure
+        - traefik.http.routers.rustdesk_ws_id.priority=20
+        - traefik.http.routers.rustdesk_ws_id.tls.certresolver=letsencryptresolver
+        - traefik.http.routers.rustdesk_ws_id.tls=true
+        - traefik.http.routers.rustdesk_ws_id.service=rustdesk_ws_id
+        - traefik.http.services.rustdesk_ws_id.loadbalancer.server.port=21118
+        - traefik.http.services.rustdesk_ws_id.loadbalancer.passHostHeader=true
 
 ## --------------------------- HBBR --------------------------- ##
 
@@ -175,6 +185,16 @@ services:
         limits:
           cpus: "1"
           memory: 512M
+      labels:
+        - traefik.enable=true
+        - traefik.http.routers.rustdesk_ws_relay.rule=Host(`rustdesk.riquest.com.br`) && PathPrefix(`/ws/relay`)
+        - traefik.http.routers.rustdesk_ws_relay.entrypoints=websecure
+        - traefik.http.routers.rustdesk_ws_relay.priority=20
+        - traefik.http.routers.rustdesk_ws_relay.tls.certresolver=letsencryptresolver
+        - traefik.http.routers.rustdesk_ws_relay.tls=true
+        - traefik.http.routers.rustdesk_ws_relay.service=rustdesk_ws_relay
+        - traefik.http.services.rustdesk_ws_relay.loadbalancer.server.port=21119
+        - traefik.http.services.rustdesk_ws_relay.loadbalancer.passHostHeader=true
 
 ## --------------------------- API --------------------------- ##
 
