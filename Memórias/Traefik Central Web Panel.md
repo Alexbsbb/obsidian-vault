@@ -24,7 +24,7 @@ origem: Antigravity
 - **Backend:** FastAPI + SQLite (`panel.db`, WAL + FK) + bcrypt + PyJWT (`tc_panel_token` HttpOnly) + Docker CLI + OpenSSL.
 - **Compatibilidade 1:1:** lê e grava diretamente `/root/traefik-central/` (`docker-compose.yml`, `servers.yml`, `go2rtc.yml`, `rustdesk.yml`) com `config_lock` (`fcntl.flock`), backups `.bak.*` e rollback automático.
 - **SSL & DNS:** combina leitura de `acme.json` (todos os resolvers e caminhos candidatos, identificando o container Traefik via label `com.docker.swarm.service.name=traefik-central_traefik-central`) com **sonda TLS paralela na porta `443`** para domínios atrás de proxy Cloudflare (ex.: Google Trust Services / WE1).
-- **RBAC:** `super_admin` (Master) controla usuários, servidores, `go2rtc`, `RustDesk`, SSL/DNS, diagnóstico, logs e backups; `user` acessa apenas servidores liberados com permissões granulares (`can_view`, `can_add_domains`, `can_remove_domains`).
+- **RBAC:** `super_admin` (Master) controla usuários, servidores, mutações de `go2rtc`/`RustDesk`, SSL/DNS, diagnóstico, logs e backups; `user` acessa apenas servidores liberados com permissões granulares (`can_view`, `can_add_domains`, `can_remove_domains`) e também acessa a tela **go2rtc & RustDesk** em modo visualização + testes de porta, downloads oficiais, configuração do app cliente, Stack Swarm e gerador de script GPO.
 - **Frontend:** React + TypeScript + Tailwind CSS (paleta azul, tema claro e escuro).
 
 ## Relacionados
