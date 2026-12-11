@@ -22,7 +22,7 @@ origem: Antigravity
   - Severidades: Crítica (`#FF2A5F`), Alta (`#FF8A00`), Média (`#FFD600`), Baixa/Seguro (`#00E676`).
 - **Autenticação & Super Admin:**
   - Seed idempotente (`prisma/seed.ts`): `admin@argus.sec` / `Admin@1234` (`SUPER_ADMIN`).
-  - Chaves de API de IA (OpenAI, Gemini, Anthropic) criptografadas com AES-256-GCM em `src/lib/crypto.ts`.
+  - Chaves de API de IA (`OPENAI`, `GEMINI`, `ANTHROPIC` e `OPENAI_COMPATIBLE` personalizado com `aiBaseUrl`, `aiModel`, `aiCustomName` e chave opcional) criptografadas com AES-256-GCM em `src/lib/crypto.ts`.
   - Telas: `/login`, `/dashboard`, `/scan/[id]`, `/perfil`, `/admin`.
 - **Motor de Auditoria (`src/lib/scanners/`):**
   - `url-scanner.ts`: Headers (CSP, HSTS, X-Frame-Options, X-Content-Type-Options), CORS, flags de cookies (`HttpOnly`, `Secure`, `SameSite`), rotas sensíveis (`.env`, `.git/config`, `/swagger`, `/api-docs`, `/openapi.json`, `/graphql`), vazamento de segredos em HTML/JS e acesso não autenticado em `/api/*`.
