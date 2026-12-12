@@ -27,7 +27,7 @@ origem: Antigravity
 - **Motor de Auditoria (`src/lib/scanners/`):**
   - `url-scanner.ts`: Headers (CSP + análise de diretivas inseguras, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, COOP), CORS, flags de cookies, inspeção passiva de JWT (`alg: none`, sem `exp`, claims sensíveis), rotas sensíveis (`.env`, `.git/config`, `/swagger`, `/api-docs`, `/openapi.json`, `/graphql` introspection), `/robots.txt`, segredos em HTML/JS e acesso não autenticado em `/api/*`.
   - `folder-scanner.ts`: Detecção de stack (Next.js, React, Vite, Express, NestJS, Electron, Tauri, Prisma, Supabase, Firebase, Python, Rust, Docker, SQLite), contexto de código (±10 linhas mascarado), `.argusignore`, segredos hardcoded, `NEXT_PUBLIC_*`/`VITE_*`/`REACT_APP_*` sensíveis, Supabase RLS em `.sql`, `firestore.rules`, Prisma `$queryRawUnsafe`/`$executeRawUnsafe`, Docker root user, Electron, Tauri, Node, Python e SQLite.
-  - `skills/`: Registro extensível + skill nativa `osv-sca.ts` consultando a API OSV.dev (`package-lock.json`, `package.json`, `requirements.txt`, `Cargo.lock`).
+  - `skills/`: Registro extensível + skills nativas `osv-sca.ts` (API OSV.dev para `package-lock.json`, `package.json`, `requirements.txt`, `Cargo.lock`) e `git-history.ts` (varredura de segredos em commits anteriores via `git log -n 30`).
 - **Telemetria, Score, Diff & Triagem (`src/lib/scans/`):**
   - Streaming SSE em tempo real (`POST /api/scans/stream`), Security Score `0–100`, comparação entre re-scans (`diff.ts`), supressão persistente (`SuppressedFinding` para `FALSE_POSITIVE` / `ACCEPTED_RISK` via `PATCH /api/vulnerabilities/[id]`) e exportação `.md`/`.json`.
 - **Geração de Prompts (`src/lib/ai/`):**
