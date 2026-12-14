@@ -23,3 +23,23 @@ Eliminação de redundâncias visuais e funcionais entre o antigo menu `/posts` 
    - Removida a ponte simulada via `localStorage` (`sendToVulcanoPipeline`).
    - Exposto `ContentCreatorService.fetchLiveNewsSignals()` (Google News RSS) e integrado diretamente ao `VulcanoEditorialCuratorService.proposeNextTheme()` para alimentar o Curador Editorial do Vulcano com notícias reais em tempo real.
    - Motor backend `OmnichannelService` (`/api/omnichannel/posts`) preservado intacto por ser a engine de disparo compartilhada com o Vulcano.
+
+---
+
+## 🧹 Reestruturação Completa de Menus & Módulos (Fases 1–4)
+
+Seguindo decisão arquitetural para eliminar redundâncias, módulos órfãos e integrações nativas substituídas por Webhooks/API:
+
+1. **Remoções e Redirecionamentos (`apps/web/src/config/menus.ts`, `apps/api/src/index.ts`):**
+   - **Removido `/broadcast-lists`** (rotas `broadcastLists.ts`, worker `broadcastScheduleWorker.ts`, ação pública em `v1/publicV1.ts` e ações no Vulcano); `/broadcast-lists` agora redireciona para `/campaigns`.
+   - **Removido `typebot`** (rotas `typebot.ts`, `services/typebot/`, hooks no `directMessageRouter.ts` e `knowledge/settings.ts`); mantidos `/agents` e `/campaigns/interactive` (Flow Builder).
+   - **Removidos `/scheduling`, `email.ts`, Chatwoot e Perfex nativos** (`routes/scheduling.ts`, `services/scheduling/`, `routes/email.ts`, `services/email/`, `routes/integrations.ts`, `services/integrations/`, aba CRMs de `/integrations`, botões quebrados de `/contacts`, nós do Flow Builder e ação `CREATE_APPOINTMENT` do copilot).
+   - **Unificados Webhooks e Recovery:** legado `/webhooks` redireciona para `/api-keys` (**API Keys & Webhooks**); `/recovery` integrado diretamente aos `inbound-webhooks` (Kiwify, Hotmart, Eduzz, Braip) com modal de edição funcional.
+   - **Mantido `/vulcano-settings`** no menu lateral para futura comercialização em planos individuais do Vulcano.
+   - **Tabelas do `prisma/schema.prisma` preservadas intactas** para manter compatibilidade sem drift com Postgres de produção.
+
+2. **Conclusões & Correções Aplicadas nos Módulos Mantidos:**
+   - **Flow Builder (`/campaigns/interactive`):** corrigido `flowDispatch.ts` (`JSON.parse(campaign.graph)`), suporte a nós `delay`, configuração de `trigger` (`triggerKeywords`, `groupId`, `numbers`) e disparo automático de fluxos `RUNNING` no `flowEngine.ts`.
+   - **Campanhas (`/campaigns` & `/campaigns/new`):** suporte a modo `STATUS` (`status@broadcast`), `{{telefone}}` / `{telefone}`, `block.delayAfterSeconds`, filtros `PAUSED`/`FAILED`, retry de blocos JSON em `reports.ts` e seletor **Carregar Template**.
+   - **Envio Rápido (`/send` & `routes/send.ts`):** seletor **Carregar Template**, lista rápida de `instanceContacts`, envio das flags `useAI`/`aiProviderId`/`aiPrompt` e gravação de `MessageLog` no envio para Status (`/send/status`).
+   - **Templates (`/templates`), Agentes (`/agents`), Omnichannel (`/omnichannel`), Ajuda (`/help`), Seed de Planos (`seedPlans.ts`) e Cérebro do Vulcano (`knowledge/*`, `vulcanoBrainService.ts`, `vulcano_brain_config.json`)** alinhados à arquitetura enxuta.
