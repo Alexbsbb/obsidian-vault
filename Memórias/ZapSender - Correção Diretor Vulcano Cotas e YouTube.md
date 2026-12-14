@@ -127,3 +127,25 @@ origem: Antigravity
 - SupoClip (`E:\supoclip\backend`): `pytest --noconftest --no-cov` (incluindo [test_transcription_whisper_api_cascade.py](file:///E:/supoclip/backend/tests/unit/test_transcription_whisper_api_cascade.py)): `25/25` passando (`exit 0`).
 - FreeLLMAPI `/v1/audio/transcriptions`: verificado ao vivo com `HTTP 200` (`auto`, `whisper-large-v3-turbo`, `whisper-1`).
 - ZapSender: `apps/api` e `apps/web` `npx tsc --noEmit` (`exit 0`) e `npx vitest run` (5 suítes): `53/53` passando.
+
+---
+
+# Atualização `SupoClip v1.1.7` + `ZapSender v3.8.33` — Opção A (Híbrido 16:9/Shorts, Caçador 4 Níveis & SLA Diário)
+
+## Correções Implementadas
+1. **SupoClip Backend (`v1.1.7` em `E:\supoclip\backend`):**
+   - [clip_duration.py](file:///E:/supoclip/backend/src/clip_duration.py): adicionado preset `"extended"` (`120–360s`, ideal `150–300s`, 2–6 min) para cortes narrativos horizontais 16:9.
+   - [common.py](file:///E:/supoclip/backend/src/media/common.py), [video_utils.py](file:///E:/supoclip/backend/src/video_utils.py), [tasks.py](file:///E:/supoclip/backend/src/api/routes/tasks.py), [clip_service.py](file:///E:/supoclip/backend/src/services/clip_service.py): adicionado `normalize_output_format` mapeando `"horizontal"`/`"16:9"`/`"16:9_HORIZONTAL"`/`"original"` → `"original"` em vez de cair silenciosamente para `"vertical"`.
+   - Publicada imagem `ghcr.io/alexbuzatto/supoclip-backend:v1.1.7` (`:latest`) e atualizado [portainer-stack-supoclip.yml](file:///e:/ZapSender/portainer-stack-supoclip.yml).
+2. **ZapSender (`v3.8.33`):**
+   - [SupoClipIntegrationService.ts](file:///e:/ZapSender/apps/api/src/services/video/SupoClipIntegrationService.ts): adicionado `normalizeSupoClipOutputFormat` (`'horizontal'` → `'original'`) e suporte a `clipLength: 'extended'`.
+   - [omnichannelService.ts](file:///e:/ZapSender/apps/api/src/services/omnichannel/omnichannelService.ts): `publishPost` persiste `isShorts` e `title` do YouTube em `resultsJson`; `executeScheduledPost` lê esses metadados (acabando com `isShorts: true` fixo em agendamentos horizontais).
+   - [VulcanoAutonomousAgentService.ts](file:///e:/ZapSender/apps/api/src/services/ai/VulcanoAutonomousAgentService.ts):
+     - **Mineração em 4 Níveis:** queries limpas/rotativas (`buildScoutSearchPlan`), `ytsearch40`, motor secundário `searchYouTubeFallbackCandidates` (YouTube Data API v3 + fallback HTML `ytInitialData`), ampliação de duração `2–85` min, pautas irmãs (`buildChannelRescueQueries`) sem pausar demandas e **remoção definitiva do fallback `5YBnGeUmORk`** com diagnóstico explícito do funil.
+     - **Decisão Híbrida 9:16 vs 16:9:** `decideHybridVideoFormat` escolhe `16:9_HORIZONTAL` (`original` + `extended` + `isShorts: false`) para fontes longas/entrevistas/documentários no YouTube e `9:16_VERTICAL` para picos curtos/TikTok; inclui fallback automático `vertical (0 clipes)` → `16:9_HORIZONTAL` e remoção defensiva de `#Shorts` em publicações 16:9.
+     - **SLA Diário (`>= 17h BRT`):** `isQuotaRescueWindow` reduz nota mínima de corte (`70%` → `58%`) e força disparo imediato no mesmo dia quando `usedToday === 0`.
+   - [vulcanoAutonomousScheduler.ts](file:///e:/ZapSender/apps/api/src/workers/vulcanoAutonomousScheduler.ts): cooldown curto de `5 min` em janela de resgate (`>= 17h BRT`).
+
+## Validação
+- SupoClip (`E:\supoclip\backend`): `pytest --noconftest --no-cov` (4 suítes incluindo [test_horizontal_and_extended_clips.py](file:///E:/supoclip/backend/tests/unit/test_horizontal_and_extended_clips.py)): `27/27` passando (`exit 0`).
+- ZapSender: `apps/api` e `apps/web` `npx tsc --noEmit` (`exit 0`) e `npx vitest run` (7 suítes incluindo [vulcanoHybridScoutAndSla.test.ts](file:///e:/ZapSender/apps/api/src/services/ai/__tests__/vulcanoHybridScoutAndSla.test.ts)): `61/61` passando.
