@@ -237,3 +237,19 @@ origem: Antigravity
    - Skills `copywriter_comment_velocity_question` e `strategist_comment_share_ratio` atualizadas para 1º comentário automático A-vs-B + convite à inscrição e clímax nos 20% finais (`>85%` retenção).
    - `computeEngagementScore` penaliza baixa taxa de likes (`< 1.5%` em `>= 300` views); `getAcademyDashboard` recebe telemetria ao vivo via rota e painel exibe banner **Modo Aceleração de Inscritos ATIVO**, conversão Views -> Inscritos e Taxa Média de Likes.
 4. **Validação:** `vulcanoSubscriberGrowth.test.ts` + suítes determinísticas Vulcano.
+
+
+---
+
+## v3.8.40 — Auto-Correção de Copy & Auto-Expurgo de Vídeos Sem Correção (2026-12-15)
+
+1. **Fim dos falsos positivos + Auto-Correção Determinística (`VulcanoComplianceAndCouncilService`):**
+   - `COMMON_TITLE_PT_WORDS` ampliada com palavras editoriais comuns em PT-BR (`dica`, `enquete`, `bastidor`, `trolagem`, `episodio`, etc.) para impedir bloqueio falso de copy válida.
+   - Adicionado `sanitizeUngroundedEntitiesInCopyPackage`: quando sobram entidades não ancoradas após revisão da IA, o sistema remove/substitui deterministicamente por termos neutros preservando créditos/links e reconstrói título seguro se necessário, revalidando como `APPROVED`.
+2. **Auto-Expurgo Imediato de Vídeos Sem Correção (`VulcanoAutonomousAgentService`):**
+   - `isIrreparableComplianceBlock` agora reconhece transcrição incompreensível/desconexa, falta de relação com a fonte e violações FIFA/direitos autorais sem desperdiçar rodadas do Copywriter.
+   - Em caso de rejeição final irreparável no Compliance ou erro `BLOCKED_PERMANENT`, o agente aciona `purgeFailedVideoEverywhere` automaticamente (apagando task no SupoClip, MP4s locais e histórico) e nunca grava na aba de Falhas & Quarentena.
+3. **Expansão `BLOCKED_PERMANENT` & Poda Automática (`VulcanoFailedQueueService`):**
+   - `classifyFailureKind` passou a classificar rejeições do Compliance, transcrição incompreensível, entidades ausentes, `VIDEO_TOO_LONG` e violações de direitos autorais como `BLOCKED_PERMANENT`.
+   - `ensureLoaded()` e `enforceRetentionAndDiskLimits()` podam automaticamente cards legados irrecuperáveis já salvos em `vulcano_failed_queue.json`.
+4. **Validação:** `vulcanoAutoHealAndPurge.test.ts` + 18/18 suítes Vitest (`139/139` testes) e `tsc` OK.
