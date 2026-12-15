@@ -202,3 +202,23 @@ origem: Antigravity
 5. **Verificação**
    - `API_TSC=0`, `WEB_TSC=0`
    - `14/14` suítes Vitest (`120/120` testes passando), incluindo `vulcanoThumbnailAndSeriesQueue.test.ts`.
+
+
+---
+
+## Atualização `v3.8.38` (2026-12-15) — Varredura e Upgrade da Academia & Skills (9 Agentes / 36 Skills)
+
+1. **Diagnóstico Corrigido**
+   - `STRATEGIST`, `COMPLIANCE`, `DIRECTOR` (revisão executiva), `EDITOR` (pré-render no SupoClip) e o novo `DESIGNER` não recebiam as skills da Academia nos prompts de decisão.
+   - Skills legadas (`editor_retention_duration_shorts` presa em `18–35s`, `scout_duration_sweet_spot` até `18 min`) contradiziam a estratégia híbrida (`20–90s` contextual e `2–6 min` em `16:9`) e não havia skills para fidelidade factual de nomes, emissoras restritas ou design de capas.
+   - `runDirectorRetrospective` somava `existing.winCount + st.wins`, inflando `winRate` ao re-rodar com `force=true`.
+
+2. **Melhorias Aplicadas (`VulcanoAgentAcademyService.ts`, `VulcanoStrategyIntelService.ts`, `VulcanoComplianceAndCouncilService.ts`, `VulcanoAutonomousAgentService.ts`)**
+   - Expansão de **8 agentes / 24 skills** para **9 agentes / 36 skills (4 por agente)**, incluindo o **`DESIGNER`** (*Designer de Capas*) e atualização das skills antigas para duração contextual/híbrida, teto `85 min` do SupoClip e rigor factual de entidades.
+   - **Wiring completo nos prompts reais**: `DIRECTOR`, `SCOUT`, `EDITOR` (pré-render + ranqueamento), `COPYWRITER`, `STRATEGIST`, `COMPLIANCE`, `COMMUNITY`, `PUBLISHER` e `DESIGNER` agora recebem suas Top-K skills + lições (`<= 1650 chars`, com exemplos positivos e negativos) e fecham o loop de telemetria em `VulcanoPostPerformance`.
+   - `auditClipThreeSecondHook` passa a avaliar formato `16:9_HORIZONTAL` (`90–360s`, penalizando `<65s`), modo contextual vertical (`18–65s` / até `120s`) e detecta final abrupto de frase sem pontuação; `scoreScoutCandidateWithIntelligence` penaliza emissoras restritas (`-45`) e `>85 min` (`-35`).
+   - `runDirectorRetrospective` recalculado de forma **100% idempotente** sobre todo `measuredPool` com buckets por formato (`Shorts 15–45s`, `Contextual 46–119s`, `Horizontal 16:9 2–6 min`) e exposição no painel (`VulcanoAgentAcademyPanel.tsx`) com selo `Ativo no Motor`, busca de skills, filtro por status e comparativo por formato.
+
+3. **Verificação**
+   - `API_TSC=0`, `WEB_TSC=0`
+   - `14/14` suítes Vitest (`123/123` testes passando), incluindo [vulcanoAgentAcademy.test.ts](file:///e:/ZapSender/apps/api/src/services/ai/__tests__/vulcanoAgentAcademy.test.ts).
