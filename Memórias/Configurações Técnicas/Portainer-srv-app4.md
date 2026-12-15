@@ -95,3 +95,10 @@ labels:
 ## 🔗 Relacionados
 - [[Memórias/Configurações Técnicas/Traefik-srv-app4|Traefik Central srv-app4]]
 - [[Memórias/Configurações Técnicas/Infraestrutura-e-Servidores|Infraestrutura Geral]]
+
+---
+
+## 🔐 Credenciais GHCR (GitHub Container Registry)
+**Token (PAT):** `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`
+**Uso:** Pull/push de imagens no `ghcr.io` via Portainer Swarm
+**Escopo:** `read:packages`, `write:packages`, `delete:packages` (assumido padrão)
