@@ -222,3 +222,18 @@ origem: Antigravity
 3. **Verificação**
    - `API_TSC=0`, `WEB_TSC=0`
    - `14/14` suítes Vitest (`123/123` testes passando), incluindo [vulcanoAgentAcademy.test.ts](file:///e:/ZapSender/apps/api/src/services/ai/__tests__/vulcanoAgentAcademy.test.ts).
+
+
+---
+
+## v3.8.39 — Modo Aceleração de Inscritos, 1º Comentário Automático YouTube & Telemetria de Conversão (2026-12-15)
+
+1. **Publicação automática do 1º comentário no YouTube (`POST /youtube/v3/commentThreads?part=snippet`):**
+   - `OmnichannelService.postYouTubeTopLevelComment` e `dispatchYouTubePost` / `publishPost` / `executeScheduledPost` agora enviam o `pinnedComment` gerado pelo Estrategista/Copywriter logo após o upload do vídeo (best-effort não-fatal).
+2. **Telemetria de Inscritos & Taxa de Likes do Canal (`OmnichannelService` + `VulcanoStrategyIntelService`):**
+   - `fetchYouTubeVideosEngagement` passou a consultar `channels?part=snippet,contentDetails,statistics&mine=true`, retornando `subscriberCount` e `channelTotalViews`.
+   - `VulcanoStrategyIntelService.evaluateSubscriberGrowthMode` ativa `SUBSCRIBER_ACCELERATION` quando `subscriberConversionRatePct < 0.4` ou `likeRatePct < 2.0` (`>= 1.000` views) e injeta diretivas no Estrategista (`refreshLivingPlaybook`, `adviseDirectorOnCandidates`), Copywriter (`generateShortsCopyWithAI`) e seletor híbrido (`decideHybridVideoFormat` promove fontes narrativas `>= 6 min` para `16:9_HORIZONTAL` em demandas só YouTube, respeitando `MANUAL_STRICT`).
+3. **Academia & UI (`VulcanoAgentAcademyService`, `/vulcano/academy`, `VulcanoAgentAcademyPanel.tsx`):**
+   - Skills `copywriter_comment_velocity_question` e `strategist_comment_share_ratio` atualizadas para 1º comentário automático A-vs-B + convite à inscrição e clímax nos 20% finais (`>85%` retenção).
+   - `computeEngagementScore` penaliza baixa taxa de likes (`< 1.5%` em `>= 300` views); `getAcademyDashboard` recebe telemetria ao vivo via rota e painel exibe banner **Modo Aceleração de Inscritos ATIVO**, conversão Views -> Inscritos e Taxa Média de Likes.
+4. **Validação:** `vulcanoSubscriberGrowth.test.ts` + suítes determinísticas Vulcano.
