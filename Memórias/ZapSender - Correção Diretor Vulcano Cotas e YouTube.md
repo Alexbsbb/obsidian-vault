@@ -149,3 +149,30 @@ origem: Antigravity
 ## Validação
 - SupoClip (`E:\supoclip\backend`): `pytest --noconftest --no-cov` (4 suítes incluindo [test_horizontal_and_extended_clips.py](file:///E:/supoclip/backend/tests/unit/test_horizontal_and_extended_clips.py)): `27/27` passando (`exit 0`).
 - ZapSender: `apps/api` e `apps/web` `npx tsc --noEmit` (`exit 0`) e `npx vitest run` (7 suítes incluindo [vulcanoHybridScoutAndSla.test.ts](file:///e:/ZapSender/apps/api/src/services/ai/__tests__/vulcanoHybridScoutAndSla.test.ts)): `61/61` passando.
+
+
+---
+
+# Atualização `SupoClip v1.1.8` + `ZapSender v3.8.36` — Duração Contextual, Horizontal 16:9 Real (sem 30s) e Rigor Factual de Entidades
+
+## Problemas Corrigidos
+1. Cortes horizontais `16:9` saindo curtos (~30s) em vídeos longos por exemplos/regras enviesados (`<= 35s`, `optimalSeconds: 25`, cache compartilhado sem diferenciar `output_format` e limite de renderização).
+2. Duração fixa aplicada a todos os vídeos e cortes interrompendo frases/assuntos no meio.
+3. Títulos, hooks, legendas e primeiro comentário trocando nomes de jogadores/entidades sem lastro na fonte/transcrição (ex.: chamar Amaral de Sávio em vídeo do drible do Romário sobre o Amaral).
+
+## Correções Implementadas
+1. **SupoClip Backend (`v1.1.8` em `E:\supoclip\backend`):**
+   - [clip_duration.py](file:///E:/supoclip/backend/src/clip_duration.py): `"extended"` ajustado para `90–480s` (alvo `150–360s`) e criado preset `"contextual"` (`20–180s`, alvo `35–120s`) guiado pelo arco narrativo natural de cada vídeo.
+   - [common.py](file:///E:/supoclip/backend/src/media/common.py) e [timeline.py](file:///E:/supoclip/backend/src/media/timeline.py): `CLIP_END_SENTENCE_EXTENSION_SECONDS` ampliado para `12.0s`; normalização sem acentos + novos marcadores/anafóricos em PT-BR (`tipo`, `entao`, `como eu disse`, etc.); pausa natural `>= 1.1s` tratada como fronteira de fim de pensamento.
+   - [ai.py](file:///E:/supoclip/backend/src/ai.py): prompts distintos para modo narrativo `16:9` e `contextual`; regra rígida `ENTITY & NAME FIDELITY`; injeção do `Source Video Title` como ground-truth; `_choose_repaired_bounds` priorizando término em pontuação `.!?`; `_sanitize_ungrounded_hook_title` descartando `hook_title` com nomes inventados.
+   - [transcription.py](file:///E:/supoclip/backend/src/media/transcription.py), [video_service.py](file:///E:/supoclip/backend/src/services/video_service.py), [task_service.py](file:///E:/supoclip/backend/src/services/task_service.py): `source_title` + keywords enviados como `prompt`/`initial_prompt` ao Whisper para melhorar precisão fonética de nomes próprios; chave de cache separa `original` de `vertical`; folga de renderização `+15s` para evitar decepar conclusão da frase; fallback horizontal evita `30s`.
+   - Imagem publicada: `ghcr.io/alexbuzatto/supoclip-backend:v1.1.8` (`+ :latest`, digest `sha256:cde359f3fc68456ad0c9454f2be8901a167b3ef0cbf3823165d61ffee603bad6`).
+2. **ZapSender (`v3.8.36`):**
+   - [VulcanoDemandService.ts](file:///e:/ZapSender/apps/api/src/services/video/VulcanoDemandService.ts) & [SupoClipIntegrationService.ts](file:///e:/ZapSender/apps/api/src/services/video/SupoClipIntegrationService.ts): suporte a `'contextual'`, `'CONTEXTUAL_ADAPTIVE'` e envio explícito de `source.title` em `createTask`.
+   - [VulcanoStrategyIntelService.ts](file:///e:/ZapSender/apps/api/src/services/ai/VulcanoStrategyIntelService.ts): teto `clampSeconds` ampliado para `480s`, `16:9_HORIZONTAL` força `'extended'` (`>= 150s`), vertical usa `'contextual'` por padrão e `LONG_AND_SHORTS` envia `dedicatedClipLength: 'extended'`.
+   - [VulcanoComplianceAndCouncilService.ts](file:///e:/ZapSender/apps/api/src/services/ai/VulcanoComplianceAndCouncilService.ts): removida recomendação fixa `<= 35s`; criados `extractGroundedProperNouns` e `auditFactualEntityGrounding` (evidência estrita sem `hookTitle`, checando títulos/legendas/comentário fixado de todas as redes contra alucinações como `"Sávio"` no lugar de `"Amaral"`), além da Regra #4 de fact-checking no auditor IA.
+   - [VulcanoAutonomousAgentService.ts](file:///e:/ZapSender/apps/api/src/services/ai/VulcanoAutonomousAgentService.ts): adicionado `sourceDescription`, sanitização prévia de `hookTitle`, transcrição ampliada (`3500` chars) + entidades confirmadas no prompt do Copywriter, loop Pós-Copy com `strictEntityBlock`, `isHorizontalClipTooShort` (guarda anti-30s que refaz em `extended`), bloqueio de auto-downgrade para `18_30_ULTRA_RETENTION`/`short` no Diretor e checagem factual de `adjustedTitle`.
+
+## Validação
+- SupoClip (`E:\supoclip\backend` em container Linux): `165/165` passando em 11 suítes unitárias (`SUPOCLIP_PYTEST=0`), incluindo [test_horizontal_and_extended_clips.py](file:///E:/supoclip/backend/tests/unit/test_horizontal_and_extended_clips.py).
+- ZapSender: `API_TSC=0 WEB_TSC=0` e `9/9` suítes Vitest (`72/72` testes passando, `VITEST_EXIT=0`), incluindo [vulcanoContextualDurationAndFactuality.test.ts](file:///e:/ZapSender/apps/api/src/services/ai/__tests__/vulcanoContextualDurationAndFactuality.test.ts).
