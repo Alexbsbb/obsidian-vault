@@ -176,3 +176,29 @@ origem: Antigravity
 ## Validação
 - SupoClip (`E:\supoclip\backend` em container Linux): `165/165` passando em 11 suítes unitárias (`SUPOCLIP_PYTEST=0`), incluindo [test_horizontal_and_extended_clips.py](file:///E:/supoclip/backend/tests/unit/test_horizontal_and_extended_clips.py).
 - ZapSender: `API_TSC=0 WEB_TSC=0` e `9/9` suítes Vitest (`72/72` testes passando, `VITEST_EXIT=0`), incluindo [vulcanoContextualDurationAndFactuality.test.ts](file:///e:/ZapSender/apps/api/src/services/ai/__tests__/vulcanoContextualDurationAndFactuality.test.ts).
+
+
+---
+
+## Atualização `v3.8.37` (2026-12-15) — Agente Designer de Capas, Série `Parte 1/N` e Deduplicação na Esteira
+
+1. **Regra de Série (`Parte 1/N`, `Parte 2/N`) + Anti-Duplicação na Esteira (`VulcanoAutonomousAgentService.ts`)**
+   - `prepareSyncedTaskCandidates`: em modo `SEQUENTIAL_SERIES` com 2+ clipes, ordena cronologicamente por `startTime` e rotula automaticamente `Parte 1/N`, `Parte 2/N (Final)` direto nos cards da Esteira. Em modos de destaque (`TOP_HIGHLIGHTS`, `SINGLE_BEST`), deduplica títulos quase idênticos do mesmo vídeo via normalização PT-BR + similaridade Jaccard (`>= 0.78`), mantendo apenas o melhor destaque.
+   - Reaproveitamento inteligente em `runAutonomousCycle`: quando já existe tarefa Shorts (`<= 75s`) concluída no SupoClip e a demanda não exige `16:9_HORIZONTAL` estrito, preserva o corte pronto em `9:16_VERTICAL` sem re-cortar.
+
+2. **Agente Designer de Capas (`VulcanoThumbnailAgentService.ts`)**
+   - Usa FFmpeg (extração de até 3 frames candidatos do MP4 real + escolha por nitidez/exposição via `sharp.stats()`) + overlay SVG compatível com Alpine `librsvg` (sem `<filter>`, fonte `DejaVu Sans`, selo `PARTE X/Y`, paleta do Brand Kit) + compressão JPEG garantindo `< 2 MB`.
+   - Blinda o texto da capa com `VulcanoComplianceAndCouncilService.auditFactualEntityGrounding` contra nomes próprios alucinados.
+   - Salva via `S3StorageService` (MinIO) ou `/uploads/thumbnails/` sem custo de API externa (modo padrão `FRAME_FAITHFUL`, com suporte opcional a `AI_ART_ENHANCED`).
+
+3. **Upload Automático de Capa no YouTube (`omnichannelService.ts`)**
+   - `PublishPostPayload` e agendamentos salvam/repassam `thumbnailUrl`.
+   - `OmnichannelService.uploadYouTubeThumbnail` envia `POST https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=...&uploadType=media` em best-effort não-fatal ao finalizar `dispatchYouTubePost`, e `postUrl` passa a usar `https://www.youtube.com/watch?v=...` quando `isShorts === false`.
+
+4. **API + Interface na Esteira (`video.ts` & `VulcanoAgentWarRoom.tsx`)**
+   - Rota `POST /api/video/vulcano/clips/:clipId/regenerate-thumbnail`.
+   - Cards da Esteira mostram formato real (`16:9` / `1:1` / `9:16`), selo `Capa Vulcano`, badge de série `Parte X/Y` e botão `Criar Capa` / `Regerar Capa`.
+
+5. **Verificação**
+   - `API_TSC=0`, `WEB_TSC=0`
+   - `14/14` suítes Vitest (`120/120` testes passando), incluindo `vulcanoThumbnailAndSeriesQueue.test.ts`.
