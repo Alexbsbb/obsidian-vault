@@ -46,11 +46,13 @@ npm run db:seed    # Seed Super Admin
 
 ## Docker & Deploy (GHCR + Portainer Swarm `srv-app4`)
 
-- **Imagens publicadas:** `ghcr.io/alexbuzatto/argus:latest` e `ghcr.io/alexbuzatto/argus:v1.0.2` (`linux/amd64`, com auditoria pós-login por e-mail/senha, detector `EXCESSIVE_DATA_EXPOSURE`, Regra de Ouro nos prompts, recomendador inteligente de IA/MCPs, seletor nativo de pasta e healthcheck IPv4 em `127.0.0.1:3000/login`).
+- **Imagens publicadas:** `ghcr.io/alexbuzatto/argus:latest` e `ghcr.io/alexbuzatto/argus:v1.0.3` (`linux/amd64`).
+  - `v1.0.2`: auditoria pós-login por e-mail/senha, detector `EXCESSIVE_DATA_EXPOSURE`, Regra de Ouro nos prompts, recomendador inteligente de IA/MCPs, seletor nativo de pasta e healthcheck IPv4 em `127.0.0.1:3000/login`.
+  - `v1.0.3`: versão visível (`v1.0.3` via `src/lib/version.ts`) no cabeçalho, rodapé e `/login`; badge/alerta `PÓS-LOGIN ATIVO` em tempo real na telemetria SSE; banner `Auditoria Pós-Login Realizada` e badge `PÓS-LOGIN` nos achados em `/scan/[id]`; e contexto explícito de auditoria pós-login incluído na `visao_geral` e nos prompts de correção (individual, selecionados e geral), mantendo a Regra de Ouro e sem armazenar senhas.
 - **Stack Swarm:** `docker-compose.server.yml` (domínio `argus.riquest.com.br`, rede `rede_riquet3`, volume `argus_data`).
 - **Pitfall Docker Desktop 29.x + GHCR:** usar `--platform linux/amd64` no `docker push` para evitar que o attestation manifest OCI seja rejeitado com `denied` pelo GHCR:
   ```powershell
-  docker build --platform linux/amd64 -t ghcr.io/alexbuzatto/argus:latest -t ghcr.io/alexbuzatto/argus:v1.0.2 .
+  docker build --platform linux/amd64 -t ghcr.io/alexbuzatto/argus:latest -t ghcr.io/alexbuzatto/argus:v1.0.3 .
   docker push --platform linux/amd64 ghcr.io/alexbuzatto/argus:latest
-  docker push --platform linux/amd64 ghcr.io/alexbuzatto/argus:v1.0.2
+  docker push --platform linux/amd64 ghcr.io/alexbuzatto/argus:v1.0.3
   ```
