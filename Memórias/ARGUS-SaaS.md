@@ -46,11 +46,11 @@ npm run db:seed    # Seed Super Admin
 
 ## Docker & Deploy (GHCR + Portainer Swarm `srv-app4`)
 
-- **Imagens publicadas:** `ghcr.io/alexbuzatto/argus:latest` e `ghcr.io/alexbuzatto/argus:v1.0.0` (`linux/amd64`, SHA256 `8175d6f1b5e0b8f6752afc494313c747e5315fa88b4347e27317c9fbd418530f`).
+- **Imagens publicadas:** `ghcr.io/alexbuzatto/argus:latest` e `ghcr.io/alexbuzatto/argus:v1.0.1` (`linux/amd64`, com seletor nativo de pasta via `webkitdirectory` + `uploadedFiles`, healthcheck IPv4 em `127.0.0.1:3000/login` e `COPY --chown=appuser:appgroup`).
 - **Stack Swarm:** `docker-compose.server.yml` (domínio `argus.riquest.com.br`, rede `rede_riquet3`, volume `argus_data`).
 - **Pitfall Docker Desktop 29.x + GHCR:** usar `--platform linux/amd64` no `docker push` para evitar que o attestation manifest OCI seja rejeitado com `denied` pelo GHCR:
   ```powershell
-  docker build --platform linux/amd64 -t ghcr.io/alexbuzatto/argus:latest -t ghcr.io/alexbuzatto/argus:v1.0.0 .
+  docker build --platform linux/amd64 -t ghcr.io/alexbuzatto/argus:latest -t ghcr.io/alexbuzatto/argus:v1.0.1 .
   docker push --platform linux/amd64 ghcr.io/alexbuzatto/argus:latest
-  docker push --platform linux/amd64 ghcr.io/alexbuzatto/argus:v1.0.0
+  docker push --platform linux/amd64 ghcr.io/alexbuzatto/argus:v1.0.1
   ```
