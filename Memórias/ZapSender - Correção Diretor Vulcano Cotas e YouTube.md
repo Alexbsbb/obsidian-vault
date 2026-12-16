@@ -253,3 +253,20 @@ origem: Antigravity
    - `classifyFailureKind` passou a classificar rejeições do Compliance, transcrição incompreensível, entidades ausentes, `VIDEO_TOO_LONG` e violações de direitos autorais como `BLOCKED_PERMANENT`.
    - `ensureLoaded()` e `enforceRetentionAndDiskLimits()` podam automaticamente cards legados irrecuperáveis já salvos em `vulcano_failed_queue.json`.
 4. **Validação:** `vulcanoAutoHealAndPurge.test.ts` + 18/18 suítes Vitest (`139/139` testes) e `tsc` OK.
+
+
+---
+
+## v3.8.41 — Duração Real na Fila, Completude Narrativa, Modo Arquivo Histórico Sem Legendas & Regras Diretor (2026-12-16)
+
+1. **Fim do `30s` estático em `Concluídas` / `Em Produção` (`VulcanoAutonomousAgentService.getConsolidatedQueueTasks` + `VulcanoTaskListClean.tsx`):**
+   - `getConsolidatedQueueTasks` agora resolve `durationSeconds` real via `demand.publishedHistory`, `VulcanoPostPerformance` e `pipelineHistory` antes de fallback (`0` quando indisponível e `Em corte` durante `RENDERING`, sem mentir `30s`).
+2. **Completude Narrativa 9:16 & Guarda contra Cortes Curtos (`VulcanoAutonomousAgentService`):**
+   - `computeCompositeClipScore` aplica `+6` de bônus para arcos completos (`45s–120s`) e `-8` em fragmentos rasos (`< 35s`) quando a fonte tem `>= 5 min`.
+   - Adicionada guarda `verticalShortRetryDone`: se todos os clipes vierem `< 35s` em vídeo longo (sem pedido `short`/`18_30`), deleta a tarefa curta e refaz com `clip_length: 'long'` (`60s–120s`).
+3. **Modo Arquivo Histórico Sem Legendas (`detectNoisyOrMissingTranscript` + `applyTaskSettings`):**
+   - Áudio antigo/ruidoso/ininteligível ou ausente desativa legendas queimadas no SupoClip (`addSubtitles: false, applyToExistingClips: true`) e ancora Copywriter, Compliance e Diretor exclusivamente no título/descrição da fonte.
+4. **Regras Atualizadas do Diretor & Fila de Falhas (`VulcanoAutonomousAgentService` + `VulcanoFailedQueueService`):**
+   - `reviewAndApprovePackageAsDirector` proíbe falsos bloqueios por Shorts `61s–180s`, `16:9` `90s–179s`, conflito de formato consigo mesmo ou ASR ruidoso em Arquivo Histórico; recusas genuínas disparam `purgeFailedVideoEverywhere`.
+   - Corrigido falso match de `TIKTOK_PUBLISH_ERROR` em erros `MINING`, expandido `BLOCKED_PERMANENT` e adicionada deduplicação por demanda para `VIDEO_METADATA_UNAVAILABLE` / `TIMEOUT`.
+5. **Validação:** `vulcanoArchiveAndDuration.test.ts` + 19/19 suítes Vitest (`144/144` testes) e `tsc` OK.
