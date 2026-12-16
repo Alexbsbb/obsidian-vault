@@ -285,3 +285,15 @@ Usuário faz upload (MP4/MOV/WebM, até 4GB)
 | **C. Híbrido** | Usar AssemblyAI + FFmpeg do zero, mas copiar prompts/logica de seleção de clips do SupoClip | Equilíbrio | Ainda precisa cuidado com AGPL |
 
 **Minha recomendação: Opção A** — o ZapSender já tem 80% da infra, e reimplementar garante propriedade total do código e integração perfeita com quotas/plans/billing.
+
+
+---
+
+## 11. Atualização de Produção — Stack SupoClip `v1.1.8` + ZapSender `v3.8.41` (2026-12-16)
+
+- **Stack ZapSender:** [portainer-stack-riquest.yml](file:///e:/ZapSender/portainer-stack-riquest.yml) (`zapsender-api:v3.8.41`, `zapsender-web:v3.8.41`).
+- **Stack SupoClip salva localmente:** [portainer-stack-riquest.yml](file:///E:/supoclip/portainer-stack-riquest.yml) (mantida fora de commits públicos por conter credenciais de produção).
+- **Mudanças aplicadas na Stack SupoClip:**
+  1. **Alinhamento de versão:** `supoclip_backend`, `supoclip_worker` e `supoclip_ai_worker` atualizados de `v1.1.2`/`v1.1.3` para `ghcr.io/alexbuzatto/supoclip-backend:v1.1.8` (habilitando presets `contextual`, `extended`, lock de Whisper e cascata remota).
+  2. **Transcrição remota com fallback:** `TRANSCRIPTION_PROVIDER=whisper_api`, `WHISPER_API_AUTO=true`, `WHISPER_API_MODEL=auto` e fallback local `WHISPER_MODEL=base`.
+  3. **Metadados YouTube via API oficial:** `YOUTUBE_METADATA_PROVIDER=youtube_data_api` usando a chave gratuita `SupoClip YouTube Data API` no projeto Google Cloud `My First Project` (`pacific-formula-514702-u2`), restrita exclusivamente à **YouTube Data API v3**, eliminando os `HTTP 503 VIDEO_METADATA_UNAVAILABLE` do `yt-dlp`.
