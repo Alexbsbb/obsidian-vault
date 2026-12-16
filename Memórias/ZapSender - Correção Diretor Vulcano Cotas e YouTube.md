@@ -270,3 +270,16 @@ origem: Antigravity
    - `reviewAndApprovePackageAsDirector` proíbe falsos bloqueios por Shorts `61s–180s`, `16:9` `90s–179s`, conflito de formato consigo mesmo ou ASR ruidoso em Arquivo Histórico; recusas genuínas disparam `purgeFailedVideoEverywhere`.
    - Corrigido falso match de `TIKTOK_PUBLISH_ERROR` em erros `MINING`, expandido `BLOCKED_PERMANENT` e adicionada deduplicação por demanda para `VIDEO_METADATA_UNAVAILABLE` / `TIMEOUT`.
 5. **Validação:** `vulcanoArchiveAndDuration.test.ts` + 19/19 suítes Vitest (`144/144` testes) e `tsc` OK.
+
+
+---
+
+## v3.8.42 — Ordem Cronológica das Abas do Vulcano & Clareza na Prévia/Aprovação (2026-12-16)
+
+1. **Ordem Cronológica do Fluxo (`VulcanoAgentWarRoom.tsx`):**
+   - Aba inicial alterada de `pipeline` (`Esteira de Cortes`) para `tasks` (`2. Produção & Fila`), exibindo imediatamente cotas diárias, buffer por demanda, `Em Produção`, `Na Fila`, `Agendados` e `Concluídas`.
+   - Navegação principal reorganizada por etapa até publicação (`1. Demandas` → `2. Produção & Fila` → `3. Prévia & Aprovação` → `4. Falhas`) seguida de divisor sutil e módulos de monitoramento/manutenção (`Escritório 3D`, `Central Tática HUD`, `Academia & Skills`, `Faxina de Armazenamento`).
+2. **Estado Informativo na Prévia & Aprovação (`pipeline.length === 0`):**
+   - Renomeação da aba/KPI para `Prévia & Aprovação` deixando claro que lista apenas cortes já renderizados pelo SupoClip para revisão manual ou estoque de buffer (e no Piloto Automático os aprovados seguem direto para `Agendados`/`Concluídas`).
+   - Empty state agora exibe badge ao vivo quando há vídeos renderizando no SupoClip (`activeWorkersCount > 0`) e oferece atalho direto `Abrir 2. Produção & Fila` ao lado de `Disparar Varredura Agora`.
+3. **Validação:** `WEB_TSC=0`, `API_TSC=0`.
