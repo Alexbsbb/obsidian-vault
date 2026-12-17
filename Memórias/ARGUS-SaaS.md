@@ -33,6 +33,14 @@ origem: Antigravity
 - **Geração de Prompts (`src/lib/ai/`):**
   - Schema JSON estrito validado por Zod (`schema.ts`) com contexto de código + stack detectada e fallback determinístico (`LOCAL_ENGINE`).
 
+## Fluxo Obrigatório de Entrega (Docker + GitHub)
+
+- **Repositório GitHub (Privado):** `https://github.com/alexbuzatto/Argus` (branch `main`, tags `vX.Y.Z`).
+- Ao finalizar qualquer entrega ou release em `e:\Argus` (também documentado em `e:\Argus\AGENTS.md`), executar sempre:
+  1. Bump de versão em `package.json` + validação (`npx tsc --noEmit`, testes e `npm run build`).
+  2. Build Docker `linux/amd64` + smoke test local + `docker push --platform linux/amd64` para `ghcr.io/alexbuzatto/argus:latest` e `:vX.Y.Z`.
+  3. Conferir `git status` (nunca incluir `.env`, `prisma/*.db` ou credenciais) → `git add -A` → `git commit` → `git tag -f vX.Y.Z` → `git push origin main --tags`.
+
 ## Comandos Principais
 
 ```powershell
