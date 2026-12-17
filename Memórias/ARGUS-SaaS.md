@@ -46,14 +46,15 @@ npm run db:seed    # Seed Super Admin
 
 ## Docker & Deploy (GHCR + Portainer Swarm `srv-app4`)
 
-- **Imagens publicadas:** `ghcr.io/alexbuzatto/argus:latest` e `ghcr.io/alexbuzatto/argus:v1.0.4` (`linux/amd64`).
+- **Imagens publicadas:** `ghcr.io/alexbuzatto/argus:latest` e `ghcr.io/alexbuzatto/argus:v1.0.5` (`linux/amd64`).
   - `v1.0.2`: auditoria pós-login por e-mail/senha, detector `EXCESSIVE_DATA_EXPOSURE`, Regra de Ouro nos prompts, recomendador inteligente de IA/MCPs, seletor nativo de pasta e healthcheck IPv4 em `127.0.0.1:3000/login`.
   - `v1.0.3`: versão visível (`src/lib/version.ts`) no cabeçalho, rodapé e `/login`; badge/alerta `PÓS-LOGIN ATIVO` em tempo real na telemetria SSE; banner `Auditoria Pós-Login Realizada` e badge `PÓS-LOGIN` nos achados em `/scan/[id]`; e contexto explícito pós-login na `visao_geral` e nos prompts.
   - `v1.0.4`: botão **Testar Novamente** (com comparação automática via `previousScanId`) e selo `PÓS-LOGIN` direto em **Auditorias Recentes** no `/dashboard`; cache seguro em `sessionStorage` para re-teste pós-login em 1 clique na aba aberta; e `QuickReauthModal` pedindo apenas a senha caso a sessão da aba tenha expirado (também integrado ao **Re-executar e Comparar** em `/scan/[id]`).
+  - `v1.0.5`: varredura de pastas **100% local no navegador** via File System Access API (`showDirectoryPicker` + `folder-core.ts` / `browser-folder-scanner.ts`), pulando `node_modules`/`.git` antes de abrir e eliminando o aviso do Chrome de upload em massa; nenhum arquivo de código-fonte sai do PC do usuário (apenas achados mascarados e lista de pacotes para checagem OSV.dev vão ao servidor via `clientFolderAudit`).
 - **Stack Swarm:** `docker-compose.server.yml` (domínio `argus.riquest.com.br`, rede `rede_riquet3`, volume `argus_data`).
 - **Pitfall Docker Desktop 29.x + GHCR:** usar `--platform linux/amd64` no `docker push` para evitar que o attestation manifest OCI seja rejeitado com `denied` pelo GHCR:
   ```powershell
-  docker build --platform linux/amd64 -t ghcr.io/alexbuzatto/argus:latest -t ghcr.io/alexbuzatto/argus:v1.0.4 .
+  docker build --platform linux/amd64 -t ghcr.io/alexbuzatto/argus:latest -t ghcr.io/alexbuzatto/argus:v1.0.5 .
   docker push --platform linux/amd64 ghcr.io/alexbuzatto/argus:latest
-  docker push --platform linux/amd64 ghcr.io/alexbuzatto/argus:v1.0.4
+  docker push --platform linux/amd64 ghcr.io/alexbuzatto/argus:v1.0.5
   ```
