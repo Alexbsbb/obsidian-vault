@@ -54,7 +54,7 @@ npm run db:seed    # Seed Super Admin
 
 ## Docker & Deploy (GHCR + Portainer Swarm `srv-app4`)
 
-- **Imagens publicadas:** `ghcr.io/alexbuzatto/argus:latest` e `ghcr.io/alexbuzatto/argus:v1.0.8` (`linux/amd64`).
+- **Imagens publicadas:** `ghcr.io/alexbuzatto/argus:latest` e `ghcr.io/alexbuzatto/argus:v1.0.9` (`linux/amd64`, digest `sha256:4bf3521b310745863298cba2fd8f46aa394632f6e8e088706e56b7e233852b87`).
   - `v1.0.2`: auditoria pós-login por e-mail/senha, detector `EXCESSIVE_DATA_EXPOSURE`, Regra de Ouro nos prompts, recomendador inteligente de IA/MCPs, seletor nativo de pasta e healthcheck IPv4 em `127.0.0.1:3000/login`.
   - `v1.0.3`: versão visível (`src/lib/version.ts`) no cabeçalho, rodapé e `/login`; badge/alerta `PÓS-LOGIN ATIVO` em tempo real na telemetria SSE; banner `Auditoria Pós-Login Realizada` e badge `PÓS-LOGIN` nos achados em `/scan/[id]`; e contexto explícito pós-login na `visao_geral` e nos prompts.
   - `v1.0.4`: botão **Testar Novamente** (com comparação automática via `previousScanId`) e selo `PÓS-LOGIN` direto em **Auditorias Recentes** no `/dashboard`; cache seguro em `sessionStorage` para re-teste pós-login em 1 clique na aba aberta; e `QuickReauthModal` pedindo apenas a senha caso a sessão da aba tenha expirado (também integrado ao **Re-executar e Comparar** em `/scan/[id]`).
@@ -62,10 +62,11 @@ npm run db:seed    # Seed Super Admin
   - `v1.0.6`: redução de falsos positivos (`__tests__`, comentários em `.go`/`.ts`, `<style dangerouslySetInnerHTML>` CSS estático, `docker/examples` com credencial trivial, diferenciação de Prisma `$queryRawUnsafe`/`$executeRawUnsafe` estático/`$1` como `BAIXA` vs interpolação dinâmica `${...}` como `CRITICA`), mascaramento de fallbacks `||` / `??` em `codeContext` (`redact.ts`), correção de evidência `db-connection-uri`, trava anti-omissão em `enrichAndSortReport` e `prompt_correcao_geral` consolidado deterministicamente via `buildConsolidatedGeneralPrompt` + `prompt-format.ts` (com `REGRA DE OURO` 1 única vez no topo).
   - `v1.0.7`: botão **Copiar Prompt: <FILTRO> (N)** no topo e na barra de filtros de `/scan/[id]` + alternância **Filtro vs Geral** no preview expansível (`buildFilteredRemediationPrompt` em `prompt-format.ts`, `CopyButton` com variante `accent`, e `ScanResultClient.tsx`), consolidando instantaneamente apenas as falhas abertas da severidade filtrada com `REGRA DE OURO` única no topo e zero chamadas extras.
   - `v1.0.8`: painel transparente **Metodologia, Técnicas e Testes Executados** (`src/lib/scanners/methodology.ts` + `execute-scan.ts` + `src/app/scan/[id]/page.tsx` + `ScanResultClient.tsx` + exportação `.md`) detalhando escopo local vs. servidor/HTTP, papel exato da IA vs. motor determinístico (`LOCAL_ENGINE`) e checklist completo de cada teste executado com status (`✓ Passou`, `⚠ N alerta(s)`, `— Não aplicável`).
+  - `v1.0.9`: **isolamento estrito de testes por usuário** (incluindo `SUPER_ADMIN`): todas as listagens, visualizações, comparativos, mutações de status (`PATCH /api/vulnerabilities/[id]`) e exclusões (`DELETE /api/scans/[id]`) filtram estritamente por `userId === usuário autenticado` (`src/app/dashboard/page.tsx`, `src/app/api/scans/route.ts`, `src/app/scan/[id]/page.tsx`, `src/app/api/scans/[id]/route.ts`, `src/app/api/vulnerabilities/[id]/route.ts`), `execute-scan.ts` valida posse de `previousScanId` antes de vincular diffs e `AppShell.tsx` limpa credenciais temporárias em `sessionStorage` no logout (`clearAllTargetAuthSessions()`). `/admin` mantém gestão apenas de contas de usuário sem expor scans de terceiros.
 - **Stack Swarm:** `docker-compose.server.yml` (domínio `argus.riquest.com.br`, rede `rede_riquet3`, volume `argus_data`).
 - **Pitfall Docker Desktop 29.x + GHCR:** usar `--platform linux/amd64` no `docker push` para evitar que o attestation manifest OCI seja rejeitado com `denied` pelo GHCR:
   ```powershell
-  docker build --platform linux/amd64 -t ghcr.io/alexbuzatto/argus:latest -t ghcr.io/alexbuzatto/argus:v1.0.8 .
+  docker build --platform linux/amd64 -t ghcr.io/alexbuzatto/argus:latest -t ghcr.io/alexbuzatto/argus:v1.0.9 .
   docker push --platform linux/amd64 ghcr.io/alexbuzatto/argus:latest
-  docker push --platform linux/amd64 ghcr.io/alexbuzatto/argus:v1.0.8
+  docker push --platform linux/amd64 ghcr.io/alexbuzatto/argus:v1.0.9
   ```
