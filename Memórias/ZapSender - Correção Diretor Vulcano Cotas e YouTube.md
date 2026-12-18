@@ -283,3 +283,16 @@ origem: Antigravity
    - Renomeação da aba/KPI para `Prévia & Aprovação` deixando claro que lista apenas cortes já renderizados pelo SupoClip para revisão manual ou estoque de buffer (e no Piloto Automático os aprovados seguem direto para `Agendados`/`Concluídas`).
    - Empty state agora exibe badge ao vivo quando há vídeos renderizando no SupoClip (`activeWorkersCount > 0`) e oferece atalho direto `Abrir 2. Produção & Fila` ao lado de `Disparar Varredura Agora`.
 3. **Validação:** `WEB_TSC=0`, `API_TSC=0`.
+
+
+---
+
+## v3.8.43 — Isolamento Real Canal × Demanda, Cota Por Conta & Trava Sequencial no Scheduler (2026-12-18)
+
+1. **Separação Real Canal (`accountId`) × Demanda (`demandId`) em `VulcanoDemandService`:**
+   - `getEffectiveDailyLimit(demand)` impõe teto efetivo diário de `1` parte/dia para `SEQUENTIAL_SERIES` já na camada de elegibilidade/scheduler, liberando imediatamente as demais cotas do canal para outras demandas ativas.
+   - `getTodayPostsCountForAccount`, `getLatestPublishedMsForAccount` e `evaluateDemandChannelEligibility` contabilizam a cota e o `minIntervalHours` por par **(Demanda × `accountId`)**, permitindo múltiplos canais distintos do YouTube sem interferência mútua e impedindo que falhas/atrasos no TikTok (ou YouTube) travem a entrega da outra rede na mesma demanda.
+2. **Pré-filtragem por Cota Real do Canal no Scheduler & Watchdog (`vulcanoAutonomousScheduler.ts` + `VulcanoAutonomousAgentService.ts`):**
+   - `getNextSchedulableDemands` e `diagnoseDemandSchedulability` agora cruzam `channelQuotas` ao vivo (reportando `CHANNEL_QUOTA_EXHAUSTED` / `NO_CONNECTED_CHANNEL`) para pular demandas com canais já esgotados hoje e priorizar demandas com cota livre.
+   - `publishToPlatforms`, promoção de buffer e `triggerParallelCycles` passaram a consultar `getChannelQuotas` antes de decidir bloqueio de cota diária.
+3. **Validação:** `API_TSC=0`, `WEB_TSC=0` e 22/22 suítes determinísticas Vitest (`168/168` testes, incluindo `vulcanoDemandChannelQuotas.test.ts`).
