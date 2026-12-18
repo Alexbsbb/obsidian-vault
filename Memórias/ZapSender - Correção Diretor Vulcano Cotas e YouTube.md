@@ -296,3 +296,18 @@ origem: Antigravity
    - `getNextSchedulableDemands` e `diagnoseDemandSchedulability` agora cruzam `channelQuotas` ao vivo (reportando `CHANNEL_QUOTA_EXHAUSTED` / `NO_CONNECTED_CHANNEL`) para pular demandas com canais já esgotados hoje e priorizar demandas com cota livre.
    - `publishToPlatforms`, promoção de buffer e `triggerParallelCycles` passaram a consultar `getChannelQuotas` antes de decidir bloqueio de cota diária.
 3. **Validação:** `API_TSC=0`, `WEB_TSC=0` e 22/22 suítes determinísticas Vitest (`168/168` testes, incluindo `vulcanoDemandChannelQuotas.test.ts`).
+
+
+---
+
+## v3.8.44 — Sub-abas Ativas/Encerradas, Encerramento por Prazo Fixo & Reativação Anti-Duplicação (2026-12-18)
+
+1. **Encerramento Automático por Prazo Fixo (Opção 1):**
+   - `GET /api/video/demands` (`routes/video.ts`) e `vulcanoAutonomousScheduler.ts` agora sempre executam `VulcanoDemandService.syncExpiredCampaigns()`, mesmo com o Curador Editorial desligado.
+   - Demandas com `campaignDurationDays > 0` saem automaticamente de ativas e viram `COMPLETED` (**Encerradas**) ao final do prazo; demandas com `campaignDurationDays === 0` (contínuas) seguem rodando sem parar.
+2. **Garantia Anti-Duplicação na Reativação (`VulcanoAutonomousAgentService.syncDemandPublishedHistoryIntoRegistry`):**
+   - Ao reativar uma demanda via `PUT /api/video/demands/:id`, o histórico persistente (`publishedHistory`) é imediatamente re-indexado no registro anti-duplicação em memória antes de despertar o scheduler.
+3. **Sub-abas na Tela `1. Demandas` (`VulcanoAgentWarRoom.tsx`):**
+   - Separadas as visualizações `Ativas & Pausadas (N)` e `Encerradas (M)` (contador da aba principal agora exibe `N`).
+   - Cards em **Encerradas** exibem aviso de histórico anti-duplicação preservado, alerta sobre URLs manuais fixas já usadas e botão direto **`Reativar`** (que abre novo ciclo e move a demanda de volta para `Ativas & Pausadas`).
+4. **Validação:** `22/22` suítes Vitest (`168/168` testes) e `API_TSC=0` / `WEB_TSC=0`.
