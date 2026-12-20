@@ -311,3 +311,20 @@ origem: Antigravity
    - Separadas as visualizações `Ativas & Pausadas (N)` e `Encerradas (M)` (contador da aba principal agora exibe `N`).
    - Cards em **Encerradas** exibem aviso de histórico anti-duplicação preservado, alerta sobre URLs manuais fixas já usadas e botão direto **`Reativar`** (que abre novo ciclo e move a demanda de volta para `Ativas & Pausadas`).
 4. **Validação:** `22/22` suítes Vitest (`168/168` testes) e `API_TSC=0` / `WEB_TSC=0`.
+
+
+---
+
+## v3.8.45 — Recuperação Automática Pós-Queda de Energia/Internet e Retry de Agendamentos (2026-12-19)
+
+1. **Política de Retry Transitório (`apps/api/src/services/omnichannel/scheduledRetryPolicy.ts`):**
+   - Classificador `isTransientPublishError` separando erros transitórios (sem internet, `ENOTFOUND`, `ECONNRESET`, `ETIMEDOUT`, `fetch failed`, `429`, `5xx`) de permanentes (`invalid_grant`, `401`/`403`/`404`, `quotaExceeded`).
+   - Até `6` tentativas com backoff progressivo (`2m, 5m, 10m, 20m, 30m, 45m`), preservando metadados (`accountId`, `accountName`, `title`, `isShorts`, `thumbnailUrl`, `pinnedComment`) em `resultsJson` sem precisar de migration no Prisma.
+2. **Recuperação no Worker (`omnichannelScheduleWorker.ts`) e no Despacho (`omnichannelService.ts`):**
+   - `recoverStuckPublishingPosts`: destrava posts presos em `PUBLISHING` (> 10 min após queda/restart) de volta para `SCHEDULED`.
+   - `recoverTransientFailedTodayPosts`: reagenda automaticamente posts de hoje (`America/Sao_Paulo`) que viraram `FAILED` por erro transitório de rede/DNS/timeout (com bypass de backoff no boot).
+   - `executeScheduledPost` e o `catch` do worker agora mantêm `SCHEDULED` em falhas transitórias (inclusive recorrências, sem pular o dia) e só marcam `FAILED` + `revokeFailedPublication` em erro permanente ou após esgotar retries.
+   - Delay inicial do `startOmnichannelScheduler` ampliado de `3s` para `15s` para aguardar estabilização de rede/DNS/Postgres após queda de energia.
+3. **Recuperação de `CUSTOM_TIME` Perdido Hoje (`VulcanoAutonomousAgentService.ts`):**
+   - Se `scheduleMode === 'CUSTOM_TIME'`, o horário programado de hoje já passou (`> 12h` até o próximo slot amanhã) e a conta ainda está `0/limite` hoje, publica imediatamente para não perder o dia.
+4. **Validação:** `omnichannelScheduleRecovery.test.ts` (6/6), `vulcanoQueueAndSync.test.ts` (12/12) e `API_TSC=0` / `WEB_TSC=0`. (Observação: fora da janela diurna, `vulcanoMultiChannelPublisher.test.ts` dispara imediato às 21h+ por causa dos picos de hoje já passados, e `vulcanoSupoClipPolling.test.ts` teve jitter 9 vs 10.)
