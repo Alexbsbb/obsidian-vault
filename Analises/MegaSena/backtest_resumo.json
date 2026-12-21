@@ -1,33 +1,33 @@
 {
   "parametros": {
-    "inicio": 40,
+    "inicio": 30,
     "n_candidatos": 120,
     "seed": 42,
-    "periodo": 120,
-    "total_concursos": 80
+    "periodo": 60,
+    "total_concursos": 30
   },
-  "media_acertos": 0.65,
-  "dp_acertos": 0.658,
-  "media_aleatorio": 0.5625,
-  "media_quentes": 0.65,
-  "media_frios": 0.5875,
+  "media_acertos": 0.6667,
+  "dp_acertos": 0.6609,
+  "media_aleatorio": 0.6667,
+  "media_quentes": 0.5667,
+  "media_frios": 0.5333,
   "media_teorica": 0.6,
-  "diferenca_vs_aleatorio": 0.0875,
-  "z_vs_aleatorio": 0.854,
-  "p_valor": 0.3933,
-  "z_vs_teorico": 0.636,
+  "diferenca_vs_aleatorio": 0.0,
+  "z_vs_aleatorio": 0.0,
+  "p_valor": 1.0,
+  "z_vs_teorico": 0.52,
   "distribuicao": {
-    "0": 36,
-    "1": 36,
-    "2": 8,
+    "0": 13,
+    "1": 14,
+    "2": 3,
     "3": 0,
     "4": 0,
     "5": 0,
     "6": 0
   },
   "distribuicao_pct": {
-    "0": 45.0,
-    "1": 45.0,
+    "0": 43.333,
+    "1": 46.667,
     "2": 10.0,
     "3": 0.0,
     "4": 0.0,
@@ -35,10 +35,10 @@
     "6": 0.0
   },
   "distribuicao_aleatorio_pct": {
-    "0": 55.0,
-    "1": 35.0,
-    "2": 8.75,
-    "3": 1.25,
+    "0": 40.0,
+    "1": 53.333,
+    "2": 6.667,
+    "3": 0.0,
     "4": 0.0,
     "5": 0.0,
     "6": 0.0
@@ -57,72 +57,72 @@
   "taxa_4_acertos": 0.0,
   "taxa_5_acertos": 0.0,
   "taxa_6_acertos": 0.0,
-  "soma_mae": 34.84,
+  "soma_mae": 33.8,
   "soma_mae_aleatorio": null,
-  "paridade_acerto_pct": 16.25,
+  "paridade_acerto_pct": 33.33,
   "grupos_cobertura_media": 4.2,
   "melhores": [
     {
-      "concurso": 3030,
-      "previsao": "06 22 23 27 42 58",
-      "real": "06 11 25 45 48 58",
+      "concurso": 3075,
+      "previsao": "07 10 16 40 43 57",
+      "real": "07 10 14 27 36 55",
       "acertos": 2
     },
     {
-      "concurso": 3032,
-      "previsao": "06 17 27 30 42 58",
-      "real": "08 12 23 27 42 43",
+      "concurso": 3081,
+      "previsao": "02 04 36 40 43 57",
+      "real": "10 17 42 43 57 59",
       "acertos": 2
     },
     {
-      "concurso": 3033,
-      "previsao": "06 21 27 32 49 58",
-      "real": "18 21 23 43 55 58",
+      "concurso": 3094,
+      "previsao": "10 17 24 28 39 40",
+      "real": "01 09 17 22 28 53",
       "acertos": 2
+    },
+    {
+      "concurso": 3070,
+      "previsao": "01 04 36 40 43 48",
+      "real": "19 27 29 43 54 60",
+      "acertos": 1
     },
     {
       "concurso": 3072,
-      "previsao": "06 16 17 24 43 52",
+      "previsao": "01 04 16 43 48 55",
       "real": "02 06 09 16 31 40",
-      "acertos": 2
-    },
-    {
-      "concurso": 3079,
-      "previsao": "02 05 16 30 43 58",
-      "real": "05 09 16 40 41 59",
-      "acertos": 2
+      "acertos": 1
     }
   ],
   "piores": [
     {
-      "concurso": 3023,
-      "previsao": "06 17 27 28 42 58",
-      "real": "22 25 30 31 39 60",
+      "concurso": 3071,
+      "previsao": "04 05 24 43 48 53",
+      "real": "12 22 41 45 51 52",
       "acertos": 0
     },
     {
-      "concurso": 3024,
-      "previsao": "06 21 22 27 32 58",
-      "real": "13 39 42 44 47 49",
+      "concurso": 3074,
+      "previsao": "04 06 17 40 43 55",
+      "real": "02 03 20 25 39 57",
       "acertos": 0
     },
     {
-      "concurso": 3025,
-      "previsao": "06 26 27 32 40 49",
-      "real": "07 14 16 21 33 58",
+      "concurso": 3076,
+      "previsao": "07 10 16 40 43 53",
+      "real": "06 30 32 38 49 57",
       "acertos": 0
     }
   ],
   "conclusao": {
     "titulo": "Indistinguível do aleatório",
-    "texto": "Média de 0.650 acertos contra 0,600 do azar puro (z=+0.85, p=0.3933). Não há evidência de que os padrões aumentem a chance de acerto — exatamente o que a teoria prevê para sorteios independentes. O valor do Momento da Sorte está na organização e leitura estatística dos dados, não em prever resultados.",
+    "texto": "Média de 0.667 acertos contra 0,600 do azar puro (z=+0.00, p=1.0000). Não há evidência de que os padrões aumentem a chance de acerto — exatamente o que a teoria prevê para sorteios independentes. O valor do Momento da Sorte está na organização e leitura estatística dos dados, não em prever resultados.",
     "nivel": "neutro"
   },
-  "duracao_segundos": 0.3,
-  "gerado_em": "2026-12-21T13:02:03",
+  "duracao_segundos": 0.09,
+  "gerado_em": "2026-12-21T13:03:09",
   "periodo": {
-    "inicio": "2026-06-18",
+    "inicio": "2026-10-14",
     "fim": "2026-12-15",
-    "concursos": 80
+    "concursos": 30
   }
 }

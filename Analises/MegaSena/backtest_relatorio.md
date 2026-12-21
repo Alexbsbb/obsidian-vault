@@ -1,29 +1,29 @@
 # Backtest Walk-Forward — Momento da Sorte
 
-Gerado em **2026-12-21T13:02:03** · 80 concursos (2026-06-18 → 2026-12-15) · 0.3s
+Gerado em **2026-12-21T13:03:09** · 30 concursos (2026-10-14 → 2026-12-15) · 0.09s
 
-> **Indistinguível do aleatório** — Média de 0.650 acertos contra 0,600 do azar puro (z=+0.85, p=0.3933). Não há evidência de que os padrões aumentem a chance de acerto — exatamente o que a teoria prevê para sorteios independentes. O valor do Momento da Sorte está na organização e leitura estatística dos dados, não em prever resultados.
+> **Indistinguível do aleatório** — Média de 0.667 acertos contra 0,600 do azar puro (z=+0.00, p=1.0000). Não há evidência de que os padrões aumentem a chance de acerto — exatamente o que a teoria prevê para sorteios independentes. O valor do Momento da Sorte está na organização e leitura estatística dos dados, não em prever resultados.
 
 ## Comparação de métodos
 
 | Método | Média de acertos |
 |---|---:|
-| **Momento da Sorte** | **0.6500** |
-| Aleatório uniforme | 0.5625 |
-| 6 mais quentes | 0.6500 |
-| 6 mais frios | 0.5875 |
+| **Momento da Sorte** | **0.6667** |
+| Aleatório uniforme | 0.6667 |
+| 6 mais quentes | 0.5667 |
+| 6 mais frios | 0.5333 |
 | Esperado teórico | 0.6000 |
 
-Teste pareado contra o aleatório: **z = +0.854**, **p = 0.3933**.
+Teste pareado contra o aleatório: **z = +0.000**, **p = 1.0000**.
 
 ## Distribuição de acertos
 
 | Acertos | Momento da Sorte | Aleatório | Teórico (azar) |
 |:---:|---:|---:|---:|
-| 0 | 45.00% | 55.00% | 51.59% |
-| 1 | 45.00% | 35.00% | 37.90% |
-| 2 | 10.00% | 8.75% | 9.47% |
-| 3 | 0.00% | 1.25% | 0.99% |
+| 0 | 43.33% | 40.00% | 51.59% |
+| 1 | 46.67% | 53.33% | 37.90% |
+| 2 | 10.00% | 6.67% | 9.47% |
+| 3 | 0.00% | 0.00% | 0.99% |
 | 4 | 0.00% | 0.00% | 0.04% |
 | 5 | 0.00% | 0.00% | 0.00% |
 | 6 | 0.00% | 0.00% | 0.00% |
@@ -34,23 +34,23 @@ Teste pareado contra o aleatório: **z = +0.854**, **p = 0.3933**.
 - Taxa com **3+ acertos**: 0.00%
 - Taxa com **4+ acertos**: 0.00%
 - Taxa com **5+ acertos**: 0.00%
-- Erro absoluto médio da soma: **34.84**
-- Acerto exato da paridade: **16.25%**
+- Erro absoluto médio da soma: **33.80**
+- Acerto exato da paridade: **33.33%**
 - Grupos distintos por jogo (média): **4.20**
 
 ## Melhores e piores concursos
 
 | Concurso | Simulação | Real | Acertos |
 |---:|---|---|---:|
-| 3030 | `06 22 23 27 42 58` | `06 11 25 45 48 58` | 2 |
-| 3032 | `06 17 27 30 42 58` | `08 12 23 27 42 43` | 2 |
-| 3033 | `06 21 27 32 49 58` | `18 21 23 43 55 58` | 2 |
-| 3072 | `06 16 17 24 43 52` | `02 06 09 16 31 40` | 2 |
-| 3079 | `02 05 16 30 43 58` | `05 09 16 40 41 59` | 2 |
+| 3075 | `07 10 16 40 43 57` | `07 10 14 27 36 55` | 2 |
+| 3081 | `02 04 36 40 43 57` | `10 17 42 43 57 59` | 2 |
+| 3094 | `10 17 24 28 39 40` | `01 09 17 22 28 53` | 2 |
+| 3070 | `01 04 36 40 43 48` | `19 27 29 43 54 60` | 1 |
+| 3072 | `01 04 16 43 48 55` | `02 06 09 16 31 40` | 1 |
 
-| 3023 | `06 17 27 28 42 58` | `22 25 30 31 39 60` | 0 |
-| 3024 | `06 21 22 27 32 58` | `13 39 42 44 47 49` | 0 |
-| 3025 | `06 26 27 32 40 49` | `07 14 16 21 33 58` | 0 |
+| 3071 | `04 05 24 43 48 53` | `12 22 41 45 51 52` | 0 |
+| 3074 | `04 06 17 40 43 55` | `02 03 20 25 39 57` | 0 |
+| 3076 | `07 10 16 40 43 53` | `06 30 32 38 49 57` | 0 |
 
 ## Leitura honesta
 
