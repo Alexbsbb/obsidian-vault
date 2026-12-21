@@ -328,3 +328,29 @@ origem: Antigravity
 3. **Recuperação de `CUSTOM_TIME` Perdido Hoje (`VulcanoAutonomousAgentService.ts`):**
    - Se `scheduleMode === 'CUSTOM_TIME'`, o horário programado de hoje já passou (`> 12h` até o próximo slot amanhã) e a conta ainda está `0/limite` hoje, publica imediatamente para não perder o dia.
 4. **Validação:** `omnichannelScheduleRecovery.test.ts` (6/6), `vulcanoQueueAndSync.test.ts` (12/12) e `API_TSC=0` / `WEB_TSC=0`. (Observação: fora da janela diurna, `vulcanoMultiChannelPublisher.test.ts` dispara imediato às 21h+ por causa dos picos de hoje já passados, e `vulcanoSupoClipPolling.test.ts` teve jitter 9 vs 10.)
+
+
+---
+
+## v3.8.46 + SupoClip v1.1.9 — Centro de Comando do Diretor Vulcano, Loop Executivo OODA & Correções Definitivas (2026-12-21)
+
+1. **Centro de Comando & Loop Executivo OODA (`VulcanoCommandCenterService.ts` + `VulcanoDirectorLoopService.ts`):**
+   - Estado unificado dos agentes (`AgentStateRecord`), incidentes operacionais (`OperationalIncidentRecord`) e ordens do Diretor (`DirectorOrderRecord`) persistidos e integrados em todo o pipeline (`VulcanoAutonomousAgentService`, `VulcanoFailedQueueService`, `SupoClipIntegrationService`, `omnichannelService`, `omnichannelScheduleWorker`, `vulcanoAutonomousScheduler`, `vulcanoTelegramBotService`).
+   - Ciclo executivo OODA autônomo do Diretor Vulcano para observar gargalos, diagnosticar incidentes, emitir ordens corretivas e auditar execução contínua.
+   - Novas rotas autenticadas em `apps/api/src/routes/video.ts`: `GET /api/video/vulcano/dossier` e `POST /api/video/vulcano/director-loop/run`.
+
+2. **Painel Dossiê Executivo na War Room (`VulcanoAgentWarRoom.tsx`):**
+   - Novo painel de Centro de Comando do Diretor exibindo o dossiê ao vivo (estados dos agentes, incidentes ativos, ordens recentes) e botão para disparo manual do Loop OODA.
+
+3. **Correções de Cotas, Faxineiro, Recuperação & Roteamento LLM (`ZapSender v3.8.46`):**
+   - Correções estruturais em cotas por canal/demanda (`VulcanoDemandService`), varredura do Faxineiro e propriedade de tarefas no SupoClip (`evaluateSupoClipTaskOwnership`), polling com refresh de UUID de clipes (`getClipsForTask`), e recuperação de agendamentos (`omnichannelScheduleWorker` / `omnichannelService`).
+   - Blindagem do roteamento LLM no `SupoClipIntegrationService`: tanto **FreeLLMAPI** (`ollama:auto` + `OLLAMA_BASE_URL` FreeLLMAPI) quanto **OpenAI padrão** (`ollama:<model>` + `OLLAMA_BASE_URL: https://api.openai.com/v1`) agora roteiam via `OllamaModel` (`OLLAMA_API_KEY`), imunes à variável `OPENAI_BASE_URL` do container em produção (eliminando HTTP 401 com chave `sk-...`).
+
+4. **Correções no Backend do SupoClip (`v1.1.9` em `E:\supoclip\backend`):**
+   - `task_repository.py` & `tasks.py`: exposição de `source_metadata` e `source_duration_seconds` na listagem `GET /tasks/` para validação de ownership pelo Faxineiro.
+   - `clip_service.py`: respeito integral às flags `add_subtitles`, `apply_to_existing` / `apply_to_existing_clips`, campos de fonte no topo e preservação de `caption_template` em `POST /tasks/{task_id}/settings`.
+   - `video_service.py`: heartbeat periódico de progresso durante renderização/processamento longo evitando falsos timeouts no polling.
+
+5. **Validação:**
+   - ZapSender: `API_TSC=0`, `WEB_TSC=0`, `28/28` suítes Vitest determinísticas (`213/213` testes passando, incluindo `vulcanoCommandCenterAndDirectorLoop.test.ts` e `vulcanoPipelineIntegrity.test.ts`).
+   - SupoClip: `PY_COMPILE=0` nos 4 módulos Python modificados.
