@@ -26,4 +26,4 @@ origem: Antigravity
 ## Publicação Docker (GHCR)
 - **Imagem:** `ghcr.io/alexbuzatto/momentodasorte:latest` (`linux/amd64`, digest `sha256:f55fe6e5febf23f1de12d6bde2f334e6bbb2a0f03824a5023bda70f83b9ec305`).
 - **Pitfall Docker Desktop 29.x + GHCR:** usar sempre `docker push --platform linux/amd64 ghcr.io/alexbuzatto/momentodasorte:latest`.
-- **Pendência GitHub:** commit local `04943c1` em `main`; push para `https://github.com/alexbuzatto/momentodasorte.git` depende de liberar o repositório no Fine-grained PAT da conta `alexbuzatto`.
+- **Repositório GitHub (privado):** `https://github.com/alexbuzatto/momentodasorte` (branch `main`, commit `3bb59e5`). O token do `gh`/Argus (fine-grained) não enxerga este repo; o push foi feito com um PAT clássico passado por header (não gravado no remote).
