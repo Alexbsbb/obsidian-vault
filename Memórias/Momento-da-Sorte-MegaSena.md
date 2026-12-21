@@ -40,9 +40,13 @@ origem: Antigravity
     - **Dupla Sena** (`#f43f5e`, 01–50, 6–15 dez., R$ 2,50) — 2 sorteios por concurso com odds 1-sorteio e 2-sorteios combinadas.
   - **Guia Interativo de Perfis (`PERFIS_GUIA`, `GET /api/modalidades`, `#modal-perfis`, `#perfil-callout`):** 9 perfis com nomes acentuados em PT-BR, barras visuais de pesos, explicação "O que faz / Quando usar / Dica" e seleção em 1 clique no modal glassmorphic.
   - **Laboratório Multi-Modalidades:** `/api/resumo`, `/api/gerar`, `/api/completar`, `/api/conferir`, `/api/fechamento`, `/api/bolao`, `/api/auditoria` e `/api/atualizar` aceitam `modalidade` (padrão `megasena`, 100% retrocompatível) com gates server-side por plano.
+- **Destaque Automático de Jogos Premiados no Histórico (`routes_analytics.py`, `static/app.js`, `static/style.css`, commit `c82d747`):**
+  - Conferência vetorizada automática contra todo o histórico disponível (independente do recorte de `periodo`) em `POST /api/gerar`, `POST /api/palpite` e `POST /api/completar` nas 5 modalidades e todos os planos.
+  - Cada combinação recebe `historico_premiacao` (`premiado`, `premio_maximo`, `total_premios`, `melhor_acerto`, `resumo`, `faixas`, `concursos`, `total_concursos`) e o payload traz `resumo_premiacoes` (`total_jogos`, `jogos_premiados`, `total_ocorrencias`, `algum_premio_maximo`, `total_concursos`).
+  - Promoção estável dos jogos premiados para o topo de `combinacoes` (sincronizando `sugestao` e campos legados) e destaque visual dourado na UI (`.hist-summary-banner`, `.combo.premiado-hist`, `.alt.premiado-hist`, chips de concursos e alerta de prêmio máximo exato).
 
 ## Publicação Docker (GHCR)
-- **Imagem:** `ghcr.io/alexbuzatto/momentodasorte:latest` (`linux/amd64`, digest `sha256:4656c4748ce0d86b3718174af82cffeba71639cb92a3eb6fcc46dc706a98fdce`).
-- **Smoke test container (2026-12-21):** `/health` -> `200` (`ok`), `/` -> `200` contendo `"Momento da Sorte"` e `"Lotof"` (5 modalidades na landing).
+- **Imagem:** `ghcr.io/alexbuzatto/momentodasorte:latest` (`linux/amd64`, digest `sha256:467fcca1cf6c4ffb147dc03c28c06713bf4e65f1d527120bed8c6145aca30cac`).
+- **Smoke test container (2026-12-21):** porta `18004` — `/health` -> `200` (`ok`), `/` -> `200` contendo `"Momento da Sorte"`.
 - **Pitfall Docker Desktop 29.x + GHCR:** usar sempre `docker push --platform linux/amd64 ghcr.io/alexbuzatto/momentodasorte:latest`.
-- **Repositório GitHub (privado):** `https://github.com/alexbuzatto/momentodasorte` (branch `main`, commit local `ac5a79c`). O `git push origin main` com as credenciais locais retorna `Repository not found` porque o token local (`gh`/Argus fine-grained) não enxerga este repo privado; push requer PAT com acesso ao repositório.
+- **Repositório GitHub (privado):** `https://github.com/alexbuzatto/momentodasorte` (branch `main`, commit local `c82d747`). O `git push origin main` com as credenciais locais retorna `Repository not found` porque o token local (`gh`/Argus fine-grained) não enxerga este repo privado; push requer PAT com acesso ao repositório.
