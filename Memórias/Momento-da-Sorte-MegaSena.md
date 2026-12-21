@@ -31,9 +31,18 @@ origem: Antigravity
   - **Simulador de Orçamento & Bolão** (`/api/bolao`) comparando Apostas Simples, Aposta Múltipla e Fechamento Reduzido com cálculo por cota e probabilidades exatas.
   - **Auditoria Científica Qui-Quadrado (χ²)** (`/api/auditoria`) com testes de uniformidade de dezenas/blocos, repetição consecutiva e autocorrelação da soma (Wilson-Hilferty sem SciPy).
   - **Entitlements & Super Admin:** 3 novas colunas migradas automaticamente (`allow_wheeling`, `allow_originality`, `allow_bolao`, ativadas em planos pagos existentes e `False` no Grátis) e acesso irrestrito sem cobrança/Stripe para Super Admin.
+- **Multi-Modalidades da Caixa & Guia Interativo de Perfis (`lotteries.py`, `multi_engine.py`, commit `ac5a79c`):**
+  - **5 Modalidades oficiais da Caixa** com seletor dinâmico de cor/tema, Mini-Volante adaptativo (`6×10`, `5×5`, `8×10`, `10×10`, `5×10`), regras oficiais, probabilidades hipergeométricas exatas e bases CSV reais (150 concursos oficiais recentes em `data/lotofacil.csv`, `data/quina.csv`, `data/lotomania.csv`, `data/duplasena.csv`, além de `data/megasena.csv`):
+    - **Mega-Sena** (`#2ee6a8`, 01–60, 6–20 dez., R$ 5,00) — mantém `Bussola` + `strategy_engine` completos.
+    - **Lotofácil** (`#c084fc`, 01–25, 15–20 dez., R$ 3,00) — estratégias **Moldura × Miolo** (`moldura_miolo`) e **Repetição do Concurso Anterior** (`repeticao_anterior`).
+    - **Quina** (`#60a5fa`, 01–80, 5–15 dez., R$ 2,50) — estratégia **4 Quadrantes** (`quadrantes`) + terminações (0–9).
+    - **Lotomania** (`#fb923c`, 00–99, 50 dez. fixas, R$ 3,00) — estratégia **4 Quadrantes**, **Jogo Espelho** (`espelho` / `incluir_espelho=True`, 50 complementares disjuntas cobrindo 00–99) e conferidor incluindo faixa de **0 acertos**.
+    - **Dupla Sena** (`#f43f5e`, 01–50, 6–15 dez., R$ 2,50) — 2 sorteios por concurso com odds 1-sorteio e 2-sorteios combinadas.
+  - **Guia Interativo de Perfis (`PERFIS_GUIA`, `GET /api/modalidades`, `#modal-perfis`, `#perfil-callout`):** 9 perfis com nomes acentuados em PT-BR, barras visuais de pesos, explicação "O que faz / Quando usar / Dica" e seleção em 1 clique no modal glassmorphic.
+  - **Laboratório Multi-Modalidades:** `/api/resumo`, `/api/gerar`, `/api/completar`, `/api/conferir`, `/api/fechamento`, `/api/bolao`, `/api/auditoria` e `/api/atualizar` aceitam `modalidade` (padrão `megasena`, 100% retrocompatível) com gates server-side por plano.
 
 ## Publicação Docker (GHCR)
-- **Imagem:** `ghcr.io/alexbuzatto/momentodasorte:latest` (`linux/amd64`, digest `sha256:65703c48eb6109d3fbbfd192adf8d31dc200fd3d141ecf133a0af391d73f5edb`).
-- **Smoke test container (2026-12-21):** `/health` -> `200` (`ok`), `/` -> `200` contendo `"Momento da Sorte"`.
+- **Imagem:** `ghcr.io/alexbuzatto/momentodasorte:latest` (`linux/amd64`, digest `sha256:4656c4748ce0d86b3718174af82cffeba71639cb92a3eb6fcc46dc706a98fdce`).
+- **Smoke test container (2026-12-21):** `/health` -> `200` (`ok`), `/` -> `200` contendo `"Momento da Sorte"` e `"Lotof"` (5 modalidades na landing).
 - **Pitfall Docker Desktop 29.x + GHCR:** usar sempre `docker push --platform linux/amd64 ghcr.io/alexbuzatto/momentodasorte:latest`.
-- **Repositório GitHub (privado):** `https://github.com/alexbuzatto/momentodasorte` (branch `main`, commit local `1ab6173`). O `git push origin main` com as credenciais locais retorna `Repository not found` porque o token local (`gh`/Argus fine-grained) não enxerga este repo privado; push requer PAT com acesso ao repositório.
+- **Repositório GitHub (privado):** `https://github.com/alexbuzatto/momentodasorte` (branch `main`, commit local `ac5a79c`). O `git push origin main` com as credenciais locais retorna `Repository not found` porque o token local (`gh`/Argus fine-grained) não enxerga este repo privado; push requer PAT com acesso ao repositório.
