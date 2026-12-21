@@ -354,3 +354,28 @@ origem: Antigravity
 5. **Validação:**
    - ZapSender: `API_TSC=0`, `WEB_TSC=0`, `28/28` suítes Vitest determinísticas (`213/213` testes passando, incluindo `vulcanoCommandCenterAndDirectorLoop.test.ts` e `vulcanoPipelineIntegrity.test.ts`).
    - SupoClip: `PY_COMPILE=0` nos 4 módulos Python modificados.
+
+
+---
+
+## v3.8.48 — Perfil Editorial por Canal & Isolamento Total do Agente Curador (2026-12-21)
+
+1. **Correção do vazamento cruzado entre canais (bug "Ademir da Guia no Alex TikTok"):**
+   - `VulcanoEditorialCuratorService.proposeNextTheme` agora filtra `openRequests` estritamente por `demandId` do canal (ou `platform === profile.platform` quando sem `demandId`).
+   - `bestPerformingTitles` filtra `performances` estritamente por `platform === normalizedPlatform`.
+   - `matchingDemands` só casa demandas sem `targetAccountIds` quando `platforms` contém explicitamente a plataforma do canal.
+   - Removido o fallback `|| profiles[0]` em `monitorDemandsAndCurate` (`nearingDemands` e `newlyCompleted`) e travado o reaproveitamento de propostas `PENDING` por `accountId` + `channelScope`.
+
+2. **Validação atômica da resposta da IA (fim das propostas "Frankenstein"):**
+   - Se o título devolvido pela IA for inválido (`< 4` chars), repetir tema recente do canal ou conflitar com a categoria travada (`editorialConfig.category`), o pacote inteiro da IA (`título + keywords + briefing + rationale + category`) é descartado e o fallback 100% coerente é mantido.
+
+3. **Perfil Editorial Persistente por Canal (`ChannelEditorialConfig`):**
+   - Persistido em `channelConfigs` no `vulcano_editorial_curator.json` com `customNiche`, `category`, `defaultFormat`, `defaultSliceMode`, `defaultPostsPerDay`, `defaultMinDurationMinutes`, `defaultMaxDurationMinutes`, `targetShortsDurationRange` e `editorialGuidelines`.
+   - Defaults inteligentes por rede (`getPlatformEditorialDefaults`): `TIKTOK/INSTAGRAM/KWAI` (`9:16`, `4/dia`, `5–25 min`, `30_45_NARRATIVE`), `YOUTUBE` (`9:16`, `3/dia`, `8–30 min`, `CONTEXTUAL_ADAPTIVE`).
+   - `applyProposalToDemands` agora trava `platforms: [proposalPlatform]` e `targetAccountIds: [proposal.accountId]` e aplica os defaults/diretrizes do canal.
+   - API (`routes/video.ts`): `GET /vulcano/curator` expõe `channelConfigs`; `PATCH /vulcano/curator/channels/:accountId` aceita `modePreference` e/ou `editorialConfig`.
+   - UI (`VulcanoAgentWarRoom.tsx`): badges de formato/fatiamento/cadência por canal, editor inline **"Perfil Editorial"** em cada card e metadados extras nos cards de proposta.
+
+4. **Validação:**
+   - `vulcanoCuratorAndCompliance.test.ts`: `19/19` passando (4 novos testes cobrindo isolamento, rejeição atômica, remoção de `profiles[0]` e aplicação estrita do Perfil Editorial).
+   - `API_TSC=0`, `WEB_TSC=0`.
