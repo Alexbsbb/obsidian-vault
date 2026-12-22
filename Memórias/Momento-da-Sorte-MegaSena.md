@@ -82,9 +82,26 @@ origem: Antigravity
   - **Modelo `Payment`, Expiração Automática e Migração Segura:** nova tabela `payment`, colunas `plan.trial_pro_credits` (backfill automático `= 2` em `Grátis`), `user.plan_expires_at` e `usage.pro_trials_used` em `migrate()`; `check_plan_expiration()` em `current_user()` faz downgrade automático para `Grátis` (`sub_status='expired'`) ao vencer; `/account` exibe `Válido até` e `Histórico de pagamentos`.
   - **4 Planos Calibrados BR & Admin:** `Grátis` (R$ 0, 2 degustações Pro/dia), `Essencial` (R$ 19,90/mês, 1 degustação/dia), `Pro` (R$ 34,90/mês, 9 perfis + 9 módulos) e `Pro Anual` (R$ 199,90/ano, 52% OFF); botão `"✨ Aplicar 4 planos recomendados"` (`POST /admin/plans/apply-recommended`, não destrutivo para usuários/planos legados) e campo `trial_pro_credits` (`0..50`) em `plan_form.html`.
   - **Degustação Pro (`usar_degustacao`) & Gatilhos de Conversão:** créditos diários testáveis em `/api/gerar`, `/api/palpite`, `/api/completar`, `/api/fechamento`, `/api/bolao`, `/api/auditoria` e `/api/resumo`, retornando `degustacao_usada: true` e `trials_remaining`; UI completa com `/checkout/<plan_id>`, `#quota-bar`, `#trials-pill`, `#jackpot-upgrade-banner`, `.pro-lock-teaser` desfocados com botão de degustação e modal `#modal-upgrade` com links diretos `/checkout/<id>`, além de Landing Page com `52% OFF` e selo Pix/Cartão.
+- **Release Oficial `v1.0.0` — 13 Estratégias por Modalidade, Renomeação "Estratégia" & Versionamento SemVer (`VERSION`, `config.py`, `lotteries.py`, `bussola_core.py`, `multi_engine.py`, `models.py`, `app.py`, `routes_saas.py`, `routes_analytics.py`, `static/app.js`, `templates/`, `portainer-stack.yml`, `README.md`, commit `db82304`, tag `v1.0.0`):**
+  - **4 novas estratégias estatísticas** (total de 13 estratégias disponíveis em `ALL_MODES` e por modalidade): **Ciclo das Dezenas** (`ciclo_fechamento`), **Fibonacci Áureo** (`fibonacci_aureo`), **Primos Harmônicos** (`primos_harmonicos`) e **Caos / Atrator** (`caos_atrator`), com gate server-side por plano (`403` no `Grátis` sem degustação, `200` com `usar_degustacao=True` e acesso irrestrito para Super Admin).
+  - **Renomeação global para "Estratégia":** rótulos de UI e templates (`/`, `/dashboard`, `/admin/plans/new`, guia interativo e cards de planos) padronizados para `Estratégia`.
+  - **Versionamento SemVer (`VERSION` = `1.0.0`):** exposto em `config.APP_VERSION`, header `X-App-Version: 1.0.0` em `GET /health` e exibido como `v1.0.0` na UI (`/`, `/dashboard`, `/admin/plans/new`).
 
-## Publicação Docker (GHCR)
-- **Imagem:** `ghcr.io/alexbuzatto/momentodasorte:latest` (`linux/amd64`, digest `sha256:aaf715782a022bc273386a5c879f0f8daf644bd101b9046267cbd62b540f4b89`).
-- **Smoke test container (2026-12-22):** `mds_verify12` na porta `18013` (`AUTO_SYNC=0`) — `/health` (200, `ok`) e `/` (200, contendo `Essencial`, `Pro Anual` e `Pix`) (removido após validação).
-- **Pitfall Docker Desktop 29.x + GHCR:** usar sempre `docker push --platform linux/amd64 ghcr.io/alexbuzatto/momentodasorte:latest`.
-- **Repositório GitHub (privado):** `https://github.com/alexbuzatto/momentodasorte` (branch `main`, commit local `0843e4c`). O `git push origin main` com as credenciais locais retorna `Repository not found` porque o token local (`gh`/Argus fine-grained) não enxerga este repo privado; push requer PAT com acesso ao repositório.
+## Publicação Docker (GHCR) e Política Permanente de Release SemVer
+- **Release atual (`v1.0.0`, 2026-12-22):**
+  - **Commit:** `db82304` (`db823047b49498cd52c679c9dfc87406a5b68b3e`) | **Git Tag:** `v1.0.0`
+  - **Dual-Tag GHCR (`linux/amd64`):**
+    - `ghcr.io/alexbuzatto/momentodasorte:latest` -> `sha256:a65e94accd1d6486ef1cc265bcf301d9e4c8f5eba2290b692b6716f40b568087`
+    - `ghcr.io/alexbuzatto/momentodasorte:v1.0.0` -> `sha256:a65e94accd1d6486ef1cc265bcf301d9e4c8f5eba2290b692b6716f40b568087`
+  - **Smoke test container (2026-12-22):** `mds_verify_v1` na porta `18014` (`AUTO_SYNC=0`) — `GET /health` (`200`, `ok`, `X-App-Version: 1.0.0`) e `GET /` (`200`, contendo `v1.0.0`) (removido após validação).
+- **Política Permanente de Release Dual-Tag SemVer (obrigatória em todas as releases futuras):**
+  1. Atualizar `VERSION` (`X.Y.Z` conforme SemVer: `PATCH` para correções, `MINOR` para novas funcionalidades retrocompatíveis, `MAJOR` para quebras/marcos).
+  2. Criar commit e tag anotada Git `vX.Y.Z` (`git tag -a vX.Y.Z -m "Release vX.Y.Z — Momento da Sorte SaaS"`).
+  3. Construir a imagem `linux/amd64` sempre com **ambas as tags** (`:latest` e `:vX.Y.Z`):
+     `docker build --platform linux/amd64 -t ghcr.io/alexbuzatto/momentodasorte:latest -t ghcr.io/alexbuzatto/momentodasorte:vX.Y.Z .`
+  4. Executar smoke test local com `AUTO_SYNC=0` validando `GET /health` (`X-App-Version == X.Y.Z`) e `GET /` (`vX.Y.Z`), removendo o container temporário ao final.
+  5. Publicar **ambas as tags** no GHCR sempre especificando `--platform linux/amd64` (pitfall Docker Desktop 29.x + GHCR):
+     `docker push --platform linux/amd64 ghcr.io/alexbuzatto/momentodasorte:latest`
+     `docker push --platform linux/amd64 ghcr.io/alexbuzatto/momentodasorte:vX.Y.Z`
+  6. Registrar commit, tag e digests nesta nota do cofre.
+- **Repositório GitHub (privado):** `https://github.com/alexbuzatto/momentodasorte` (branch `main`, commit local `db82304`, tag `v1.0.0`). O `git push origin main` com as credenciais locais retorna `Repository not found` porque o token local (`gh`/Argus fine-grained) não enxerga este repo privado; push requer PAT com acesso ao repositório.
