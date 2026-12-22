@@ -408,3 +408,27 @@ origem: Antigravity
    - `apps/api/src/config/version.ts` e `apps/web/src/config/version.ts` atualizados para `3.8.49`.
    - `vulcanoCuratorAndCompliance.test.ts`: `22/22` passando (`VITEST_CURATOR=0`).
    - `API_TSC=0`, `WEB_TSC=0`.
+
+
+---
+
+## v3.8.50 — Filtro Histórico Anti-Tragédia, Diagnóstico por Termo & Desbloqueio de Falso `OAUTH_OR_PUBLISH_FAILURE` (2026-12-22)
+
+1. **Causa real identificada no Centro de Comando:**
+   - Demanda `Maradona`: `analisados=56, copyright=0, duração=7, segurança=49` — o filtro `BASE_TRAGEDY_BLOCK_TERMS` barrava termos biográficos (`morte`, `morreu`, `falecimento`, `luto`) mesmo em demandas nichadas esportivas/históricas.
+   - `AUTH_OR_TOKEN_ERROR: 2` mantinha o alerta `OAUTH_OR_PUBLISH_FAILURE` travando o diagnóstico por 24h mesmo após reconexão ou quando a conta não fazia parte das demandas ativas.
+
+2. **Correções implementadas:**
+   - **`VulcanoAutonomousAgentService.ts` & `VulcanoComplianceAndCouncilService.ts`:**
+     - Termos separados em `SEVERE_TRAGEDY_BLOCK_TERMS` (crimes/violência extrema) e `BIOGRAPHICAL_MOURNING_BLOCK_TERMS` (`morte`, `morreu`, `velório`, `falecimento`, `luto`).
+     - Novo `safetyMode: 'FULL' | 'SEVERE_ONLY'` (`'SEVERE_ONLY'` em demandas nichadas, `'FULL'` em `GENERIC_VIRAL`), mantendo `customBlockedTopics` sempre respeitados.
+     - Mensagem de erro do Scout agora exibe os top 3 termos que bloquearam: `segurança=49 [morte:38, luto:11]`.
+   - **`VulcanoCommandCenterService.ts` & `routes/omnichannel.ts`:**
+     - Novo `clearResolvedAuthIncidents({ accountId, platform })` acionado automaticamente quando `testAccountConnection` retorna sucesso, restaurando `PUBLISHER` para `HEALTHY` quando não restam erros severos.
+   - **`VulcanoDirectorLoopService.ts`:**
+     - `diagnose()` ignora incidentes OAuth já superados por `PUBLISHER.lastSuccessAt` posterior ou pertencentes a plataformas sem nenhuma demanda ativa.
+   - **`apps/api/src/config/version.ts` & `apps/web/src/config/version.ts`:** bump para `3.8.50`.
+
+3. **Validação:**
+   - `vulcanoChannelAutonomy.test.ts` + `vulcanoCommandCenterAndDirectorLoop.test.ts` + `vulcanoCuratorAndCompliance.test.ts`: `3/3` arquivos, `47/47` testes passando (`VITEST_V3850=0`).
+   - `API_TSC=0`, `WEB_TSC=0`.
