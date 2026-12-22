@@ -48,9 +48,13 @@ origem: Antigravity
   - Novas rotas `@admin_required`: `GET/POST /admin/users/new` e `GET/POST /admin/users/<int:uid>/edit` com formulário completo (`user_form.html`), botão `+ Novo usuário` e link `Editar` em `/admin/users`.
   - Criação e edição de nome, e-mail, senha (obrigatória >= 8 chars na criação com gerador/mostrar-ocultar; opcional na edição mantendo a anterior se em branco), plano, status da assinatura (`active` libera plano pago sem Stripe, `none`, `past_due` retorna HTTP 402 em `/api/gerar`), privilégio Super Admin e bloqueio.
   - Guardas server-side: validação de e-mail único e comprimento mínimo de senha, bloqueio de não-admins (403) e proteção contra auto-lockout na própria conta do Super Admin (impede remoção de `is_admin` ou ativação de `blocked`).
+- **Exclusão Definitiva de Planos, Toggle Ativo e 9 Perfis no Admin (`models.py`, `routes_saas.py`, `app.py`, `templates/admin_plans.html`, `templates/plan_form.html`, commit `1b959fd`):**
+  - `POST /admin/plans/<int:pid>/delete` agora desvincula usuários (`plan_id = None`) e exclui o plano definitivamente do banco (com confirmação dinâmica informando quantidade de usuários desvinculados); usuários desvinculados continuam acessando `/dashboard` e `/account` sem erro 500.
+  - Nova rota `POST /admin/plans/<int:pid>/toggle` (`Ativar`/`Desativar` em `/admin`) para ocultar/exibir planos sem excluí-los, e estado vazio em `/admin` quando todos os planos são removidos.
+  - `seed()` em `app.py` protegido por `Plan.query.count() == 0 and User.query.count() == 0`, evitando recriação dos planos padrão após exclusão pelo Super Admin em reinicializações do container; plano `Pro` padrão e `ALL_MODES` em `models.py` expandidos para todos os 9 perfis (`equilibrado, quentes, guardioes, genetico, frios, moldura_miolo, repeticao_anterior, quadrantes, espelho`), todos selecionáveis em `plan_form.html`.
 
 ## Publicação Docker (GHCR)
-- **Imagem:** `ghcr.io/alexbuzatto/momentodasorte:latest` (`linux/amd64`, digest `sha256:fc92c474ede0d4c58ab3bc1db693219639c83e4cf74dd1037f07b98d3c9e0854`).
-- **Smoke test container (2026-12-22):** `mds_verify5` na porta `18005` — `/health` -> `200` (`ok`), `/` -> `200` contendo `"Momento da Sorte"` (removido após validação).
+- **Imagem:** `ghcr.io/alexbuzatto/momentodasorte:latest` (`linux/amd64`, digest `sha256:e9438f7dac227aee162569ac83881e55a9dcb2ed261c7344d0f99d0bc3d78870`).
+- **Smoke test container (2026-12-22):** `mds_verify6` na porta `18006` — `/health` -> `200` (`ok`), `/` -> `200` contendo `"Momento da Sorte"` (removido após validação).
 - **Pitfall Docker Desktop 29.x + GHCR:** usar sempre `docker push --platform linux/amd64 ghcr.io/alexbuzatto/momentodasorte:latest`.
-- **Repositório GitHub (privado):** `https://github.com/alexbuzatto/momentodasorte` (branch `main`, commit local `5a5fd90`). O `git push origin main` com as credenciais locais retorna `Repository not found` porque o token local (`gh`/Argus fine-grained) não enxerga este repo privado; push requer PAT com acesso ao repositório.
+- **Repositório GitHub (privado):** `https://github.com/alexbuzatto/momentodasorte` (branch `main`, commit local `1b959fd`). O `git push origin main` com as credenciais locais retorna `Repository not found` porque o token local (`gh`/Argus fine-grained) não enxerga este repo privado; push requer PAT com acesso ao repositório.
