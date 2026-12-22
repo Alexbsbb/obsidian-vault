@@ -6,7 +6,7 @@ tags:
   - saas
   - flask
   - docker
-data: 2026-12-21
+data: 2026-12-22
 origem: Antigravity
 ---
 
@@ -44,9 +44,13 @@ origem: Antigravity
   - Conferência vetorizada automática contra todo o histórico disponível (independente do recorte de `periodo`) em `POST /api/gerar`, `POST /api/palpite` e `POST /api/completar` nas 5 modalidades e todos os planos.
   - Cada combinação recebe `historico_premiacao` (`premiado`, `premio_maximo`, `total_premios`, `melhor_acerto`, `resumo`, `faixas`, `concursos`, `total_concursos`) e o payload traz `resumo_premiacoes` (`total_jogos`, `jogos_premiados`, `total_ocorrencias`, `algum_premio_maximo`, `total_concursos`).
   - Promoção estável dos jogos premiados para o topo de `combinacoes` (sincronizando `sugestao` e campos legados) e destaque visual dourado na UI (`.hist-summary-banner`, `.combo.premiado-hist`, `.alt.premiado-hist`, chips de concursos e alerta de prêmio máximo exato).
+- **Cadastro e Edição Completa de Usuários pelo Super Admin (`routes_saas.py`, `templates/admin_users.html`, `templates/user_form.html`, commit `5a5fd90`):**
+  - Novas rotas `@admin_required`: `GET/POST /admin/users/new` e `GET/POST /admin/users/<int:uid>/edit` com formulário completo (`user_form.html`), botão `+ Novo usuário` e link `Editar` em `/admin/users`.
+  - Criação e edição de nome, e-mail, senha (obrigatória >= 8 chars na criação com gerador/mostrar-ocultar; opcional na edição mantendo a anterior se em branco), plano, status da assinatura (`active` libera plano pago sem Stripe, `none`, `past_due` retorna HTTP 402 em `/api/gerar`), privilégio Super Admin e bloqueio.
+  - Guardas server-side: validação de e-mail único e comprimento mínimo de senha, bloqueio de não-admins (403) e proteção contra auto-lockout na própria conta do Super Admin (impede remoção de `is_admin` ou ativação de `blocked`).
 
 ## Publicação Docker (GHCR)
-- **Imagem:** `ghcr.io/alexbuzatto/momentodasorte:latest` (`linux/amd64`, digest `sha256:467fcca1cf6c4ffb147dc03c28c06713bf4e65f1d527120bed8c6145aca30cac`).
-- **Smoke test container (2026-12-21):** porta `18004` — `/health` -> `200` (`ok`), `/` -> `200` contendo `"Momento da Sorte"`.
+- **Imagem:** `ghcr.io/alexbuzatto/momentodasorte:latest` (`linux/amd64`, digest `sha256:fc92c474ede0d4c58ab3bc1db693219639c83e4cf74dd1037f07b98d3c9e0854`).
+- **Smoke test container (2026-12-22):** `mds_verify5` na porta `18005` — `/health` -> `200` (`ok`), `/` -> `200` contendo `"Momento da Sorte"` (removido após validação).
 - **Pitfall Docker Desktop 29.x + GHCR:** usar sempre `docker push --platform linux/amd64 ghcr.io/alexbuzatto/momentodasorte:latest`.
-- **Repositório GitHub (privado):** `https://github.com/alexbuzatto/momentodasorte` (branch `main`, commit local `c82d747`). O `git push origin main` com as credenciais locais retorna `Repository not found` porque o token local (`gh`/Argus fine-grained) não enxerga este repo privado; push requer PAT com acesso ao repositório.
+- **Repositório GitHub (privado):** `https://github.com/alexbuzatto/momentodasorte` (branch `main`, commit local `5a5fd90`). O `git push origin main` com as credenciais locais retorna `Repository not found` porque o token local (`gh`/Argus fine-grained) não enxerga este repo privado; push requer PAT com acesso ao repositório.
