@@ -379,3 +379,32 @@ origem: Antigravity
 4. **Validação:**
    - `vulcanoCuratorAndCompliance.test.ts`: `19/19` passando (4 novos testes cobrindo isolamento, rejeição atômica, remoção de `profiles[0]` e aplicação estrita do Perfil Editorial).
    - `API_TSC=0`, `WEB_TSC=0`.
+
+
+---
+
+## v3.8.49 — Curador Inteligente por Canal, Auto-Formato IA (Longo + Série de Shorts), Toggle Individual & Melhorar com IA (2026-12-22)
+
+1. **Auto-Formato Inteligente conectado ao Estrategista (`VulcanoEditorialCuratorService.ts`):**
+   - `formatIsAuto`, `sliceModeIsAuto`, `postsPerDayIsAuto` e `durationIsAuto` expostos em `effectiveDefaults`; `'AUTO'` / `''` remove a trava manual e entrega a decisão à IA.
+   - Em `proposeNextTheme`, o prompt sinaliza explicitamente quais parâmetros estão em `AUTO` vs `TRAVADO PELO USUÁRIO` e solicita `recommendedFormat`, `recommendedSliceMode`, `recommendedPostsPerDay`, `recommendedMinDurationMinutes`, `recommendedMaxDurationMinutes` e `recommendedShortsDurationRange` — priorizando `16:9_HORIZONTAL` + `LONG_AND_SHORTS` (ou `SEQUENTIAL_SERIES`) para temas narrativos no YouTube e `9:16_VERTICAL` dinâmico para TikTok/Instagram/Kwai.
+   - Travas manuais do usuário sempre vencem a recomendação da IA.
+
+2. **Botão Liga/Desliga Individual por Canal (sem apagar o Perfil Editorial):**
+   - Adicionado `enabled?: boolean` em `ChannelEditorialConfig` e `curatorEnabled` em `ChannelEditorialProfile`.
+   - Novos helpers `isChannelCuratorEnabled()` e suporte a `channelEnabled` em `PATCH /api/video/vulcano/curator/channels/:accountId`.
+   - Pausar um canal preserva `classificationMode`, nicho, categoria e diretriz editorial intactos.
+
+3. **Botão `Melhorar com IA` (100% via `SmartAIRouterService` / `VULCANO_BRAIN`):**
+   - Novo método `enhanceChannelEditorialProfile()` e rota `POST /api/video/vulcano/curator/channels/:accountId/enhance`.
+   - Transforma ideias soltas do usuário em `improvedNiche`, `suggestedCategory` e `improvedGuidelines` operacionais sob medida para a plataforma do canal, usando exclusivamente os provedores cadastrados pelo usuário (com fallback determinístico seguro).
+
+4. **UI Inteligente no War Room (`VulcanoAgentWarRoom.tsx`):**
+   - Toggle `🟢 Ativo` / `⏸️ Pausado` por canal independente do Curador Global.
+   - Badges `Auto (IA)` quando parâmetros técnicos estão em automático.
+   - Editor inline guiado pelo modo (`AUTO` / `SPECIFIC_NICHE` / `GENERIC_VIRAL`), botão `✨ Melhorar com IA` ao lado da Diretriz editorial e seção expansível `Estratégia técnica: Auto (IA Estrategista)` com primeira opção `Auto (IA decide: Shorts / 16:9 / Série)`.
+
+5. **Bump de versão & Validação:**
+   - `apps/api/src/config/version.ts` e `apps/web/src/config/version.ts` atualizados para `3.8.49`.
+   - `vulcanoCuratorAndCompliance.test.ts`: `22/22` passando (`VITEST_CURATOR=0`).
+   - `API_TSC=0`, `WEB_TSC=0`.
