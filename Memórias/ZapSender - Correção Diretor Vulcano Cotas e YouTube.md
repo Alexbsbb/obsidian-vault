@@ -454,3 +454,27 @@ origem: Antigravity
    - `apps/api/src/config/version.ts` e `apps/web/src/config/version.ts` atualizados para `3.8.51`.
    - `vulcanoCommandCenterAndDirectorLoop.test.ts` + `vulcanoCuratorAndCompliance.test.ts` + `vulcanoChannelAutonomy.test.ts`: `3/3` arquivos, `49/49` testes passando (`VITEST_V3851=0`).
    - `API_TSC=0`, `WEB_TSC=0`.
+
+
+---
+
+## v3.8.52 — Conclusão por Dias Efetivamente Publicados, Proteção de Séries, Anti-Auto-Bloqueio & Stack SupoClip Anti-`MISCONF` (2026-12-23)
+
+1. **Causa raiz confirmada nos logs de produção:**
+   - `supoclip_redis` entrou em `MISCONF` (disco/snapshot RDB), gerando `HTTP 500` em toda tarefa nova.
+   - Durante a queda do Redis, `isCampaignCompleted()` continuou contando **dias corridos do calendário**, encerrando demandas com 0 posts ou séries incompletas.
+   - Demanda `Maradona` tinha `maradona` dentro de `blockedTopics`, causando `segurança=50 [maradona:50]`.
+
+2. **Correções implementadas:**
+   - **`VulcanoDemandService.ts`:**
+     - Novos helpers `getCampaignPublishedDaysCount(demand)` (dias distintos `YYYY-MM-DD` em `America/Sao_Paulo` desde `campaignStartDate`, usando timestamp para não contar posts antigos no mesmo dia da reativação) e `hasIncompleteSequentialSeries(demand)` (detecta `Parte X/Y` com `X < Y`).
+     - `isCampaignCompleted()` agora só encerra quando `publishedDays >= campaignDurationDays` **e** não há série sequencial incompleta.
+     - `getDemandsNearingCompletion()` e `syncExpiredCampaigns()` alinhados à mesma métrica real.
+     - Novo `sanitizeBlockedTopicsForDemand(blockedTopics, nicheTitle)` aplicado em `getDemands()`, `createDemand()` e `updateDemand()`, impedindo auto-bloqueio (ex.: `maradona` em `Maradona`).
+   - **`VulcanoAutonomousAgentService.ts`:** camada defensiva dupla em `scoutVideo()` removendo `primarySubject` / `coreAnchorTokens` da checagem de `blockedTopics`.
+   - **`portainer-stack-supoclip.yml` (local, não commitado por conter segredos):** atualizado para `supoclip-backend:v1.1.9` e `supoclip_redis` com `--save "" --stop-writes-on-bgsave-error no`.
+   - **`apps/api/src/config/version.ts` & `apps/web/src/config/version.ts`:** bump para `3.8.52`.
+
+3. **Validação:**
+   - `vulcanoCuratorAndCompliance.test.ts` (`23/23`), `vulcanoAutonomousScheduler.test.ts` (`5/5`), `vulcanoCommandCenterAndDirectorLoop.test.ts` (`12/12`), `vulcanoChannelAutonomy.test.ts` (`15/15`) — **`55/55` testes passando**.
+   - `API_TSC=0`, `WEB_TSC=0`.
