@@ -432,3 +432,25 @@ origem: Antigravity
 3. **Validação:**
    - `vulcanoChannelAutonomy.test.ts` + `vulcanoCommandCenterAndDirectorLoop.test.ts` + `vulcanoCuratorAndCompliance.test.ts`: `3/3` arquivos, `47/47` testes passando (`VITEST_V3850=0`).
    - `API_TSC=0`, `WEB_TSC=0`.
+
+
+---
+
+## v3.8.51 — Isolamento Total por Rede no Diretor, Anti-Saturação & Backoff Progressivo (2026-12-23)
+
+1. **Isolamento real entre redes no Centro de Comando & Loop do Diretor (`VulcanoDirectorLoopService.ts` + `VulcanoAutonomousAgentService.ts`):**
+   - `observeOmnichannelPosts()` coleta `failedPlatforms24h` e `publishedPlatforms24h` via `omnichannelPost.findMany` para não tratar falha de uma rede como parada geral de todas as outras.
+   - `diagnose()` agora filtra `hasOAuthOrPublishFailedQueue`, `dbPublishFailures` e `publisherDegraded` por `activeDemandPlatforms`, ignorando `DEGRADED` residual sem incidentes OAuth/Publish ativos.
+   - **Regra multi-rede:** se apenas 1 rede ativa (ex.: `TIKTOK`) tem erro OAuth enquanto outra rede ativa (`YOUTUBE`) está saudável em OAuth e enfrenta `SUPOCLIP_DEGRADED` / `SCOUT_STARVATION`, o Diretor prioriza o gargalo recuperável (disparando auto-recovery!) e informa explicitamente `(Isolado: [TIKTOK] com falha OAuth/publicação — demais redes operam de forma independente.)`.
+   - Incidentes `BUFFER_PROMOTION_FAILED`, `PUBLISH_CYCLE_FAILED` e `AUTH_OR_TOKEN_ERROR` passaram a registrar `platform` (inferida de `demand.platforms`/`targetPlatforms` ou da mensagem de erro).
+
+2. **Anti-saturação do ring buffer (`VulcanoCommandCenterService.ts`):**
+   - `recordOperationalIncident()` deduplica ocorrências idênticas nos últimos 10 min (`agent + code + message + demandId + platform`), incrementando `metadata.occurrences` em vez de consumir todos os 250 slots.
+
+3. **Backoff progressivo por demanda (`vulcanoAutonomousScheduler.ts`):**
+   - Adicionado `demandConsecutiveFailures` + `computeProgressiveMiningCooldownMs()` (`5 min → 15 min → 30 min → 60 min`), evitando que 1 demanda em loop de `MINING_ERROR` rode a cada 5 min e atrapalhe as demais demandas/redes.
+
+4. **Bump de versão & Validação:**
+   - `apps/api/src/config/version.ts` e `apps/web/src/config/version.ts` atualizados para `3.8.51`.
+   - `vulcanoCommandCenterAndDirectorLoop.test.ts` + `vulcanoCuratorAndCompliance.test.ts` + `vulcanoChannelAutonomy.test.ts`: `3/3` arquivos, `49/49` testes passando (`VITEST_V3851=0`).
+   - `API_TSC=0`, `WEB_TSC=0`.
