@@ -478,3 +478,29 @@ origem: Antigravity
 3. **Validação:**
    - `vulcanoCuratorAndCompliance.test.ts` (`23/23`), `vulcanoAutonomousScheduler.test.ts` (`5/5`), `vulcanoCommandCenterAndDirectorLoop.test.ts` (`12/12`), `vulcanoChannelAutonomy.test.ts` (`15/15`) — **`55/55` testes passando**.
    - `API_TSC=0`, `WEB_TSC=0`.
+
+
+---
+
+## v3.8.53 — Reformulação do Modal de Demandas, Otimizador de Busca IA & Duração Unificada (2026-12-23)
+
+1. **Conflitos e redundâncias eliminados no cadastro/edição de demandas (`VulcanoAgentWarRoom.tsx`):**
+   - Modal reorganizado em **4 blocos em ordem lógica**:
+     1. *Assunto, Fonte & Diretriz Editorial* (`Nome da Demanda` e `Categoria` agora vêm no topo antes do `Briefing`, com seletor exclusivo `Buscar no YouTube` vs `Links Específicos`, aviso em tempo real para títulos longos/perguntas e alerta para `blockedTopics` conflitantes com o tema).
+     2. *Onde Publicar (Canais & Plataformas unificados)*: marcar canais conectados sincroniza automaticamente `platforms`, evitando conflito entre conta selecionada e rede marcada.
+     3. *Cadência, Campanha & Estoque*: `Posts/Dia`, `Duração da Campanha` (contando dias efetivamente publicados), `Orquestração`, `Intervalo Mínimo` e `Buffer VPS`.
+     4. *Autonomia do Diretor, Corte & Estilo*: no modo `Vulcano Livre`, os ajustes finos ficam recolhidos em **"Personalizar corte & estilo"**; no modo expandido/manual há **um único controle de duração** (Estrategista + SupoClip sincronizados), trazendo **`CONTEXTUAL_ADAPTIVE`** como padrão e **`Formato Automático (IA)`** (`formatIsAuto`).
+
+2. **Otimizador de Palavras-chave de Busca com IA (`routes/video.ts` + `VulcanoAgentWarRoom.tsx`):**
+   - Novo endpoint `POST /api/video/vulcano/optimize-search-keywords` roteado 100% via `SmartAIRouterService` (`task: 'VULCANO_BRAIN'`) usando os provedores já cadastrados, com fallback determinístico caso dê timeout/erro.
+   - Botão **`Otimizar Busca com IA`** gera 4–6 termos curtos (2–4 palavras) voltados a podcasts, entrevistas e análises sem copyright.
+   - `POST /api/video/vulcano/generate-briefing` enriquecido com `format`, `sliceMode` e `targetShortsDurationRange`.
+
+3. **Backend (`VulcanoDemandService.ts` + `VulcanoAutonomousAgentService.ts`):**
+   - Adicionado `formatIsAuto?: boolean` em `VideoDemandRule` e respeitado na estação `supoclip`.
+   - Novo helper `mapDurationRangeToSupoClipPreset(range, format)` sincronizando `createDemand`, `updateDemand` e `getDemands` (suportando todos os 6 presets `'auto' | 'contextual' | 'short' | 'medium' | 'long' | 'extended'`, padrão `CONTEXTUAL_ADAPTIVE`).
+   - Expandido `SUBJECT_GENERIC_STOPWORDS` com interrogativas/preenchedoras PT-BR (`porque`, `nunca`, `cita`, `motivo`, etc.) para títulos longos como `"Porque. ZICO NUNCA CITA ZÉ ROBERTO WRIGHT?"` ancorarem em `zico`, `roberto`, `wright`.
+
+4. **Validação:**
+   - Commit `1ca4ff5`, tag `v3.8.53` enviada para `origin/main`.
+   - `4/4` suítes Vitest (`56/56` testes), `API_TSC=0`, `WEB_TSC=0`.
