@@ -90,9 +90,18 @@ origem: Antigravity
   - **Timemania (`⚽`, `#eab308`):** 6ª modalidade oficial da Caixa integrada ponta a ponta — universo `01–80`, `7` dezenas sorteadas, aposta fixa de `10` dezenas (`R$ 3,50`), Mini-Volante `8×10`, faixas de premiação `3..7 acertos`, `tem_time_coracao=True` e `9` estratégias (`equilibrado`, `quadrantes`, `ciclo_fechamento`, `fibonacci_aureo`, `primos_harmonicos`, `caos_atrator`, `quentes`, `guardioes`, `frios`), com base real de `150` concursos oficiais da Caixa (`data/timemania.csv`, concursos `2335..2484`, 70 clubes distintos) e seed automático em `LotteryConfig` (`valor_aposta_cents=350`).
   - **Análise do Time do Coração & Laboratório completo:** `ultimo.time_coracao` exibido no Hero Card (`#ultimo-time-coracao`), painel de insights (`insights_modalidade.time_coracao` com top 5 mais sorteados `quentes` e top 5 mais atrasados `guardioes` ao lado de 4 quadrantes e terminações), recomendação `time_coracao: {nome, motivo}` em cada combinação gerada (`.team-badge`), fechamento reduzido (`12..20` base, padrão `14 -> 10` dezenas), simulador de bolão (odds exatas `1 em 26.472.637`), conferidor/auditoria e destaque automático de histórico premiado (`3..7 acertos`).
   - **Versionamento SemVer (`VERSION` = `1.1.0`):** `GET /health` retorna `X-App-Version: 1.1.0` e UI (`/`, `/dashboard`, `/admin/modalidades`) exibe `v1.1.0` e **6 Modalidades Oficiais da Caixa**.
+- **Release Patch `v1.1.1` — Correção do Layout Horizontal das Bolas no Conferidor Histórico e Demais Containers (`VERSION`, `static/style.css`, commit `9db9ad4`, tag `v1.1.1`):**
+  - **Causa raiz:** em `static/style.css`, `display: flex; flex-wrap: wrap;` estava restrito apenas ao seletor `.alt .mini-balls`, enquanto `.mini` usava `display: grid` (nível de bloco). Assim, todos os `.mini-balls` fora de `.alt` — Conferidor Histórico (`.conf-item-top > .mini-balls`), Fechamento Matemático (`.wheel-ticket > .mini-balls`) e Jogo Espelho (`.espelho-box > .mini-balls.g16`) — empilhavam as bolas verticalmente (uma por linha).
+  - **Correção:** promovido `.mini-balls` a flex row global (`display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 100%; min-width: 0;`), reforçado `.balls` com `flex-direction: row; align-items: center; max-width: 100%; min-width: 0;`, trocado `.ball` e `.mini` para `display: inline-grid; flex: 0 0 auto;`, adicionado escala `.mini-balls.g7` (desktop + mobile `<= 480px`) e proteção `min-width: 0` em `.alt`, `.conf-item`, `.conf-item-top`, `.wheel-ticket` e `.espelho-box`.
 
 ## Publicação Docker (GHCR) e Política Permanente de Release SemVer
-- **Release atual (`v1.1.0`, 2026-12-23):**
+- **Release atual (`v1.1.1`, 2026-12-23):**
+  - **Commit:** `9db9ad4` (`9db9ad4d103f2aa20e4890e57b2eff3de8423c4b`) | **Git Tag:** `v1.1.1`
+  - **Dual-Tag GHCR (`linux/amd64`):**
+    - `ghcr.io/alexbuzatto/momentodasorte:latest` -> `sha256:80fe40c65ee1ff78178aa8d88766f82e2dc5bc1935644237ffedec717cffbd2f`
+    - `ghcr.io/alexbuzatto/momentodasorte:v1.1.1` -> `sha256:80fe40c65ee1ff78178aa8d88766f82e2dc5bc1935644237ffedec717cffbd2f`
+  - **Smoke test container (2026-12-23):** `mds_verify_v111` na porta `18016` (`AUTO_SYNC=0`) — `GET /health` (`200`, `ok`, `X-App-Version: 1.1.1`), `GET /` (`200`, contendo `v1.1.1`) e `GET /static/style.css` (`200`, contendo `.mini-balls {`) (removido após validação).
+- **Release anterior (`v1.1.0`, 2026-12-23):**
   - **Commit:** `c05441d` (`c05441d396de7e974ab546d27206228bddf615be`) | **Git Tag:** `v1.1.0`
   - **Dual-Tag GHCR (`linux/amd64`):**
     - `ghcr.io/alexbuzatto/momentodasorte:latest` -> `sha256:7e6c169fef17323f525d9e81a9e8a1e127c8ec07ba4e605b88174d1664bac436`
@@ -114,4 +123,4 @@ origem: Antigravity
      `docker push --platform linux/amd64 ghcr.io/alexbuzatto/momentodasorte:latest`
      `docker push --platform linux/amd64 ghcr.io/alexbuzatto/momentodasorte:vX.Y.Z`
   6. Registrar commit, tag e digests nesta nota do cofre.
-- **Repositório GitHub (privado):** `https://github.com/alexbuzatto/momentodasorte` (branch `main`, commit local `c05441d`, tag `v1.1.0`). O `git push origin main` com as credenciais locais retorna `Repository not found` porque o token local (`gh`/Argus fine-grained) não enxerga este repo privado; push requer PAT com acesso ao repositório.
+- **Repositório GitHub (privado):** `https://github.com/alexbuzatto/momentodasorte` (branch `main`, commit local `9db9ad4`, tag `v1.1.1`). O `git push origin main` com as credenciais locais retorna `Repository not found` porque o token local (`gh`/Argus fine-grained) não enxerga este repo privado; push requer PAT com acesso ao repositório.
