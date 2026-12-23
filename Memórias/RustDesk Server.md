@@ -300,10 +300,10 @@ Acesse **`https://rustdesk.riquest.com.br/_admin/`**, entre com usuário **`admi
 4. **Configurar a GPO no `gpmc.msc`:**
    - Vincular à **OU dos computadores** desejados (no domínio `INTRANET`, atenção se as estações estão em `CN=Computers` — `CN=Computers` não recebe GPO vinculada; mova-as para uma OU gerenciada ou vincule no domínio/OU correta e valide com `gpresult /r /scope computer`).
    - `Configuração do Computador` → `Políticas` → `Configurações do Windows` → `Scripts (Inicialização/Encerramento)` → `Inicialização` → aba **Scripts do PowerShell** → adicionar `\\SEU-SERVIDOR\DeployRustDesk$\RustDesk.ps1` (selecionar *Executar primeiro scripts do Windows PowerShell*).
-   - **(Obrigatório para Windows 10/11 com SSD e Inicialização Rápida)** `Configuração do Computador` → `Políticas` → `Modelos Administrativos` → `Sistema` → `Logon` → habilitar **`Sempre aguardar a rede na inicialização do computador e no logon`**. *(Obs.: Scripts de Inicialização rodam em **Reiniciar** ou boot frio completo — o "Desligar" com Fast Startup ativo do Windows 10/11 hiberna o kernel e pula scripts de inicialização.)*
-5. **Comportamento obrigatório no RustDesk 1.5+ (IPC vs `RustDesk2.toml`):**
+   - **(Obrigatório para Windows 10/11 com SSD e Inicialização Rápida)** `Configuração do Computador` → `Políticas` → `Modelos Administrativos` → `Sistema` → `Logon` → habilitar **`Sempre aguardar a rede na inicialização do computador e no logon`**, e em `Modelos Administrativos` → `Sistema` → `Desligamento` → **`Exigir uso da inicialização rápida`** → **`Desabilitado`** *(senão o "Desligar" hiberna o kernel e pula o script no dia seguinte)*. Para notebooks no **Wi-Fi**, alternativa recomendada: criar uma **Tarefa Agendada via GPO** rodando como `NT AUTHORITY\SYSTEM` com atraso de 1 minuto após inicialização.
+5. **Comportamento obrigatório no RustDesk 1.5+ e compatibilidade v3:**
    - No RustDesk 1.5+, `--config`, `--option` e `--password` comunicam via **IPC** com o serviço Windows `RustDesk` ativo (`src/core_main.rs` + `src/ipc.rs` + `trusted_devices::config::update_auth`). Editar `RustDesk2.toml` em disco com o serviço rodando é sobrescrito ou rejeitado sem sincronizar autenticação.
-   - O script **v2** (`hashPayload` com prefixo `v2|`) garante o serviço `Running`, aguarda o IPC responder ao `--get-id`, aplica configurações via `--config` + `--option`, define `--password` com retry verificando `Done!` na saída antes de gravar `config.hash`, reinicia o serviço e registra a leitura final no log.
+   - O script **v3** (`hashPayload` com prefixo `v3|`) é compatível com **PowerShell 2.0+ (Windows 7) até 5.1 (Windows 10/11)** (sem `[PSCustomObject]`/`IsNullOrWhiteSpace`), detecta `Program Files` e `Program Files (x86)`, suporta fallback `rustdesk-x86.exe` / `$InstallerPath32` para 32-bit, atualiza RustDesk antigo (`< 1.4.0`), aguarda até **45s** pelo compartilhamento UNC, copia o instalador para **cache local** (`C:\ProgramData\RustDesk-Deploy\cache\`) antes de rodar o `msiexec` (evita erro SMB `1619`/`1603`), usa `| Out-String` no `Invoke-RustDeskCli` (captura síncrona de executável GUI no PS 5.1), valida `Done!` no `--password` com retry antes de gravar `config.hash`, reinicia o serviço e registra a leitura final no log.
 6. **Testar e auditar:**
    - Teste manual como Administrador: `powershell.exe -ExecutionPolicy Bypass -File "\\SEU-SERVIDOR\DeployRustDesk$\RustDesk.ps1"`
    - Logs locais em cada estação (incluindo ID, servidor, modo e retorno `--password`): `C:\ProgramData\RustDesk-Deploy\deploy.log`
@@ -314,24 +314,26 @@ Acesse **`https://rustdesk.riquest.com.br/_admin/`**, entre com usuário **`admi
 ```powershell
 <#
 .SYNOPSIS
-    Instalacao e configuracao automatizada do RustDesk via GPO (Startup Script).
+    Instalacao e configuracao automatizada do RustDesk via GPO (Startup Script - v3).
 .DESCRIPTION
-    Executa como SYSTEM na inicializacao do computador (compativel com RustDesk 1.5+):
-    1. Verifica idempotencia via hash SHA-256 ('v2|...') da configuracao.
-    2. Instala o RustDesk silenciosamente (.exe ou .msi) se ausente.
-    3. Garante o servico Windows 'RustDesk' instalado, ativo e com IPC pronto.
-    4. Aplica servidor ID, Relay, API e Key via IPC ('--config' e '--option').
-    5. Aplica 'verification-method' e 'approve-mode' via IPC ('--option').
-    6. Define a senha permanente via IPC ('--password') exigindo confirmacao 'Done!'.
-    7. Reinicia o servico, valida os valores aplicados e grava log em C:\ProgramData\RustDesk-Deploy\deploy.log.
+    Executa como SYSTEM na inicializacao do computador (Windows 7/8/10/11, 32/64-bit):
+    1. Compativel com PowerShell 2.0+ (Win 7) ate PowerShell 5.1 (Win 10/11).
+    2. Detecta instalacao em Program Files e Program Files (x86) e atualiza RustDesk < 1.4.0.
+    3. Aguarda ate 45s pela rede/compartilhamento UNC (util em Wi-Fi/boot rapido).
+    4. Copia o instalador (.msi ou .exe) para cache local antes de executar (evita erro SMB 1619/1603).
+    5. Garante o servico Windows 'RustDesk' ativo e com IPC pronto.
+    6. Aplica servidor ID, Relay, API, Key e opcoes via IPC ('--config' e '--option').
+    7. Define a senha permanente via IPC ('--password') exigindo confirmacao 'Done!'.
+    8. Reinicia o servico, valida leitura final e grava log em C:\ProgramData\RustDesk-Deploy\deploy.log.
 #>
 
 $ErrorActionPreference = 'Stop'
 
 # ==============================================================================
-# CONFIGURACAO (EDITE OS 3 CAMPOS MARCADOS ANTES DE PUBLICAR NA GPO)
+# CONFIGURACAO (EDITE OS CAMPOS NECESSARIOS ANTES DE PUBLICAR NA GPO)
 # ==============================================================================
-$InstallerPath      = '\\SEU-SERVIDOR\DeployRustDesk$\rustdesk-1.5.5-x86_64.msi'  # Aceita .msi ou .exe
+$InstallerPath      = '\\SEU-SERVIDOR\DeployRustDesk$\rustdesk.msi'  # Instalador principal 64-bit (.msi ou .exe)
+$InstallerPath32    = ''                                              # Opcional: caminho para rustdesk-x86.exe (Win 7 / 32-bit)
 $IdServer           = 'rustdesk.riquest.com.br'
 $RelayServer        = 'rustdeskhbbr.riquest.com.br'
 $ApiServer          = 'https://rustdesk.riquest.com.br'
@@ -350,18 +352,24 @@ $ForceReapply       = $false
 # ==============================================================================
 # CAMINHOS INTERNOS
 # ==============================================================================
-$InstallDir  = "C:\Program Files\RustDesk"
-$RustDeskExe = Join-Path $InstallDir "rustdesk.exe"
 $ConfigDir   = "C:\Windows\ServiceProfiles\LocalService\AppData\Roaming\RustDesk\config"
 $TomlPath    = Join-Path $ConfigDir "RustDesk2.toml"
 $StateDir    = "C:\ProgramData\RustDesk-Deploy"
+$CacheDir    = Join-Path $StateDir "cache"
 $LogFile     = Join-Path $StateDir "deploy.log"
 $HashFile    = Join-Path $StateDir "config.hash"
 $Utf8NoBom   = New-Object System.Text.UTF8Encoding($false)
+$MinVersion  = New-Object System.Version("1.4.0")
+$RustDeskExe = $null
 
 # ==============================================================================
-# FUNCOES AUXILIARES
+# FUNCOES AUXILIARES (COMPATIVEIS COM POWERSHELL 2.0+)
 # ==============================================================================
+function Test-EmptyString {
+    param([string]$Value)
+    return ([string]::IsNullOrEmpty($Value) -or ($Value.Trim().Length -eq 0))
+}
+
 function Ensure-Directory {
     param([string]$Path)
     if (-not (Test-Path -LiteralPath $Path)) {
@@ -388,13 +396,18 @@ function Write-Log {
 
 function Get-StringSha256 {
     param([string]$InputText)
-    $sha = [System.Security.Cryptography.SHA256]::Create()
+    $sha = $null
+    try {
+        $sha = [System.Security.Cryptography.SHA256]::Create()
+    } catch {
+        $sha = New-Object System.Security.Cryptography.SHA256CryptoServiceProvider
+    }
     try {
         $bytes = $Utf8NoBom.GetBytes($InputText)
         $hashBytes = $sha.ComputeHash($bytes)
         return ([System.BitConverter]::ToString($hashBytes)).Replace("-", "").ToLowerInvariant()
     } finally {
-        $sha.Dispose()
+        if ($null -ne $sha) { $sha.Dispose() }
     }
 }
 
@@ -416,7 +429,7 @@ function New-RustDeskConfigString {
     $parts = New-Object System.Collections.Generic.List[string]
     [void]$parts.Add('"host":"' + (Escape-JsonString $HostServer) + '"')
     [void]$parts.Add('"relay":"' + (Escape-JsonString $Relay) + '"')
-    if (-not [string]::IsNullOrWhiteSpace($Api)) {
+    if (-not (Test-EmptyString $Api)) {
         [void]$parts.Add('"api":"' + (Escape-JsonString $Api) + '"')
     }
     [void]$parts.Add('"key":"' + (Escape-JsonString $Key) + '"')
@@ -428,6 +441,47 @@ function New-RustDeskConfigString {
     return (-join $chars)
 }
 
+function Find-RustDeskExe {
+    $candidates = @(
+        "C:\Program Files\RustDesk\rustdesk.exe",
+        "C:\Program Files (x86)\RustDesk\rustdesk.exe"
+    )
+    foreach ($candidate in $candidates) {
+        if (Test-Path -LiteralPath $candidate) {
+            return $candidate
+        }
+    }
+    return $null
+}
+
+function Get-InstalledRustDeskVersion {
+    param([string]$ExePath)
+    if ((Test-EmptyString $ExePath) -or (-not (Test-Path -LiteralPath $ExePath))) {
+        return $null
+    }
+    try {
+        $fvi = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($ExePath)
+        $rawVer = $fvi.FileVersion
+        if (Test-EmptyString $rawVer) {
+            $rawVer = $fvi.ProductVersion
+        }
+        if (-not (Test-EmptyString $rawVer)) {
+            $clean = ($rawVer -replace '[^0-9\.].*$', '').Trim('.')
+            $parts = $clean.Split('.')
+            if ($parts.Length -ge 2) {
+                while ($parts.Length -lt 3) {
+                    $parts += "0"
+                }
+                $verStr = [string]::Join('.', $parts[0..2])
+                return (New-Object System.Version($verStr))
+            }
+        }
+    } catch {
+        # Ignora erro de parse de versao e mantem $null
+    }
+    return $null
+}
+
 function Wait-ForFile {
     param(
         [string]$FilePath,
@@ -435,13 +489,21 @@ function Wait-ForFile {
     )
     $elapsed = 0
     while ($elapsed -lt $TimeoutSeconds) {
-        if (Test-Path -LiteralPath $FilePath) {
-            return $true
+        try {
+            if (Test-Path -LiteralPath $FilePath) {
+                return $true
+            }
+        } catch {
+            # Compartilhamento ainda inicializando
         }
         Start-Sleep -Seconds 2
         $elapsed += 2
     }
-    return (Test-Path -LiteralPath $FilePath)
+    try {
+        return (Test-Path -LiteralPath $FilePath)
+    } catch {
+        return $false
+    }
 }
 
 function Get-RustDeskService {
@@ -459,10 +521,12 @@ function Invoke-RustDeskCli {
     try {
         $outText = (& $RustDeskExe @CliArgs 2>&1 | Out-String)
         $exitCode = $LASTEXITCODE
-        return [PSCustomObject]@{
+        $trimmed = ""
+        if ($null -ne $outText) { $trimmed = $outText.Trim() }
+        return (New-Object PSObject -Property @{
             ExitCode = $exitCode
-            Output   = if ($null -eq $outText) { "" } else { $outText.Trim() }
-        }
+            Output   = $trimmed
+        })
     } finally {
         $ErrorActionPreference = $prevPref
     }
@@ -474,7 +538,7 @@ function Wait-ForRustDeskIpc {
     while ($elapsed -lt $TimeoutSeconds) {
         $res = Invoke-RustDeskCli -CliArgs @("--get-id")
         $idLine = ($res.Output -split '\r?\n' | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '^[A-Za-z0-9_-]{4,}$' } | Select-Object -Last 1)
-        if (($res.ExitCode -eq 0) -and (-not [string]::IsNullOrWhiteSpace($idLine))) {
+        if (($res.ExitCode -eq 0) -and (-not (Test-EmptyString $idLine))) {
             return $idLine
         }
         Start-Sleep -Seconds 2
@@ -488,20 +552,37 @@ function Wait-ForRustDeskIpc {
 # ==============================================================================
 try {
     Ensure-Directory -Path $StateDir
-    Write-Log "Iniciando verificacao/deploy do RustDesk..."
+    $osVersion = [System.Environment]::OSVersion.Version
+    $is64BitOs = ([IntPtr]::Size -eq 8) -or (-not (Test-EmptyString $env:ProgramW6432))
+    $archLabel = if ($is64BitOs) { "64-bit" } else { "32-bit" }
+    $isLegacyOs = ($osVersion.Major -lt 10)
+    $psVer = $PSVersionTable.PSVersion.ToString()
+    Write-Log "Iniciando deploy RustDesk v3 (OS: $osVersion | Arch: $archLabel | PS: $psVer)..."
 
-    if ([string]::IsNullOrWhiteSpace($PublicKey) -or $PublicKey -like "*COLE_AQUI*") {
+    if ((Test-EmptyString $PublicKey) -or ($PublicKey -like "*COLE_AQUI*")) {
         Write-Log "PublicKey nao configurada no script. Abortando." "ERROR"
         exit 1
     }
-    if ([string]::IsNullOrWhiteSpace($PermanentPassword) -or $PermanentPassword -like "*COLE_AQUI*") {
+    if ((Test-EmptyString $PermanentPassword) -or ($PermanentPassword -like "*COLE_AQUI*")) {
         Write-Log "PermanentPassword nao configurada no script. Abortando." "ERROR"
         exit 1
     }
 
-    $installerLeaf = [System.IO.Path]::GetFileName($InstallerPath)
-    $hashPayload = "v2|$IdServer|$RelayServer|$ApiServer|$PublicKey|$PermanentPassword|$VerificationMethod|$ApproveMode|$installerLeaf"
+    $hashInstaller = $InstallerPath
+    if (((-not $is64BitOs) -or $isLegacyOs) -and (-not (Test-EmptyString $InstallerPath32))) {
+        $hashInstaller = $InstallerPath32
+    }
+    $installerLeaf = [System.IO.Path]::GetFileName($hashInstaller)
+    $hashPayload = "v3|$IdServer|$RelayServer|$ApiServer|$PublicKey|$PermanentPassword|$VerificationMethod|$ApproveMode|$installerLeaf"
     $desiredHash = Get-StringSha256 -InputText $hashPayload
+
+    $RustDeskExe = Find-RustDeskExe
+    $installedVer = Get-InstalledRustDeskVersion -ExePath $RustDeskExe
+    $needInstall = ($null -eq $RustDeskExe)
+    if ((-not $needInstall) -and ($null -ne $installedVer) -and ($installedVer -lt $MinVersion)) {
+        Write-Log "Versao antiga detectada ($installedVer < $MinVersion). Sera atualizada." "WARN"
+        $needInstall = $true
+    }
 
     $currentSvc = Get-RustDeskService
     $savedHash = ""
@@ -510,38 +591,83 @@ try {
     }
 
     if ((-not $ForceReapply) -and
-        (Test-Path -LiteralPath $RustDeskExe) -and
+        (-not $needInstall) -and
         ($null -ne $currentSvc) -and
         ($currentSvc.Status -eq [System.ServiceProcess.ServiceControllerStatus]::Running) -and
         (Test-Path -LiteralPath $TomlPath) -and
         ($savedHash -eq $desiredHash)) {
-        Write-Log "RustDesk ja instalado, servico ativo e configuracao v2 atualizada (hash OK)."
+        Write-Log "RustDesk ja instalado ($installedVer), servico ativo e configuracao v3 atualizada (hash OK)."
         exit 0
     }
 
-    # 1. Instalacao silenciosa se o executavel ainda nao existe
-    if (-not (Test-Path -LiteralPath $RustDeskExe)) {
-        Write-Log "RustDesk nao encontrado em '$RustDeskExe'. Validando instalador '$InstallerPath'..."
-        if (-not (Test-Path -LiteralPath $InstallerPath)) {
-            Write-Log "Instalador inacessivel em '$InstallerPath'. Verifique compartilhamento/permissoes." "ERROR"
+    # 1. Instalacao / atualizacao silenciosa usando cache local (evita falha SMB)
+    if ($needInstall) {
+        $effectiveInstaller = $InstallerPath
+        $shareDir = [System.IO.Path]::GetDirectoryName($InstallerPath)
+        if (-not (Test-EmptyString $shareDir)) {
+            Write-Log "Aguardando acesso ao compartilhamento '$shareDir' (ate 45s)..."
+            $null = Wait-ForFile -FilePath $shareDir -TimeoutSeconds 45
+        }
+
+        if ((-not $is64BitOs) -or $isLegacyOs) {
+            if (-not (Test-EmptyString $InstallerPath32)) {
+                $effectiveInstaller = $InstallerPath32
+                Write-Log "Windows $osVersion ($archLabel) detectado. Usando instalador 32-bit/legado: '$effectiveInstaller'."
+            } elseif (-not (Test-EmptyString $shareDir)) {
+                $fallbackX86 = Join-Path $shareDir "rustdesk-x86.exe"
+                if (Test-Path -LiteralPath $fallbackX86) {
+                    $effectiveInstaller = $fallbackX86
+                    Write-Log "Windows $osVersion ($archLabel) detectado. Usando fallback '$effectiveInstaller'."
+                }
+            }
+        }
+
+        $effLeaf = [System.IO.Path]::GetFileName($effectiveInstaller)
+        if ((-not $is64BitOs) -and ($effLeaf -match '\.msi$|x86_64|x64')) {
+            Write-Log "SO 32-bit detectado, mas '$effectiveInstaller' parece ser 64-bit/MSI. Defina `$InstallerPath32 ou coloque 'rustdesk-x86.exe' na pasta." "ERROR"
+            exit 6
+        }
+
+        Write-Log "Validando instalador '$effectiveInstaller'..."
+        if (-not (Wait-ForFile -FilePath $effectiveInstaller -TimeoutSeconds 45)) {
+            Write-Log "Instalador inacessivel em '$effectiveInstaller'. Verifique rede, compartilhamento e permissoes." "ERROR"
             exit 2
         }
 
-        $ext = ([System.IO.Path]::GetExtension($InstallerPath)).ToLowerInvariant()
-        if ($ext -eq ".msi") {
-            Write-Log "Executando instalacao silenciosa MSI..."
-            $proc = Start-Process -FilePath "msiexec.exe" -ArgumentList "/i `"$InstallerPath`" /qn /norestart" -Wait -PassThru -NoNewWindow
-            Write-Log "msiexec finalizado com codigo $($proc.ExitCode)."
-        } else {
-            Write-Log "Executando instalacao silenciosa EXE (--silent-install)..."
-            $proc = Start-Process -FilePath $InstallerPath -ArgumentList "--silent-install" -Wait -PassThru -NoNewWindow
-            Write-Log "Instalador EXE finalizado com codigo $($proc.ExitCode)."
+        Ensure-Directory -Path $CacheDir
+        $localCache = Join-Path $CacheDir $effLeaf
+        try {
+            Write-Log "Copiando instalador para cache local '$localCache'..."
+            Copy-Item -LiteralPath $effectiveInstaller -Destination $localCache -Force
+
+            $ext = ([System.IO.Path]::GetExtension($localCache)).ToLowerInvariant()
+            if ($ext -eq ".msi") {
+                Write-Log "Executando instalacao silenciosa MSI (cache local)..."
+                $proc = Start-Process -FilePath "msiexec.exe" -ArgumentList "/i `"$localCache`" /qn /norestart" -Wait -PassThru -NoNewWindow
+                Write-Log "msiexec finalizado com codigo $($proc.ExitCode)."
+            } else {
+                Write-Log "Executando instalacao silenciosa EXE (--silent-install)..."
+                $proc = Start-Process -FilePath $localCache -ArgumentList "--silent-install" -Wait -PassThru -NoNewWindow
+                Write-Log "Instalador EXE finalizado com codigo $($proc.ExitCode)."
+            }
+        } finally {
+            if (Test-Path -LiteralPath $localCache) {
+                Remove-Item -LiteralPath $localCache -Force -ErrorAction SilentlyContinue
+            }
         }
 
-        if (-not (Wait-ForFile -FilePath $RustDeskExe -TimeoutSeconds 60)) {
-            Write-Log "Timeout aguardando '$RustDeskExe' apos instalacao." "ERROR"
+        $waitElapsed = 0
+        $RustDeskExe = Find-RustDeskExe
+        while (($null -eq $RustDeskExe) -and ($waitElapsed -lt 60)) {
+            Start-Sleep -Seconds 2
+            $waitElapsed += 2
+            $RustDeskExe = Find-RustDeskExe
+        }
+        if ($null -eq $RustDeskExe) {
+            Write-Log "Timeout aguardando executavel do RustDesk apos instalacao." "ERROR"
             exit 3
         }
+        Write-Log "Executavel encontrado em '$RustDeskExe'."
     }
 
     # 2. Garantir servico Windows registrado, em execucao e com IPC disponivel
@@ -567,7 +693,7 @@ try {
     }
 
     $ipcId = Wait-ForRustDeskIpc -TimeoutSeconds 30
-    if ([string]::IsNullOrWhiteSpace($ipcId)) {
+    if (Test-EmptyString $ipcId) {
         Write-Log "Timeout aguardando IPC do servico RustDesk responder ao --get-id." "ERROR"
         exit 4
     }
@@ -579,7 +705,7 @@ try {
     $null = Invoke-RustDeskCli -CliArgs @("--config", $configString)
     $null = Invoke-RustDeskCli -CliArgs @("--option", "custom-rendezvous-server", $IdServer)
     $null = Invoke-RustDeskCli -CliArgs @("--option", "relay-server", $RelayServer)
-    if (-not [string]::IsNullOrWhiteSpace($ApiServer)) {
+    if (-not (Test-EmptyString $ApiServer)) {
         $null = Invoke-RustDeskCli -CliArgs @("--option", "api-server", $ApiServer)
     }
     $null = Invoke-RustDeskCli -CliArgs @("--option", "key", $PublicKey)
@@ -632,7 +758,7 @@ try {
 
     # 7. Salvar hash apenas apos confirmacao completa
     [System.IO.File]::WriteAllText($HashFile, $desiredHash, $Utf8NoBom)
-    Write-Log "Deploy concluido com sucesso! Computador: $env:COMPUTERNAME | RustDesk ID: $rustdeskId"
+    Write-Log "Deploy v3 concluido com sucesso! Computador: $env:COMPUTERNAME | RustDesk ID: $rustdeskId"
     exit 0
 } catch {
     Write-Log "Falha inesperada durante deploy do RustDesk: $($_.Exception.Message)" "ERROR"
