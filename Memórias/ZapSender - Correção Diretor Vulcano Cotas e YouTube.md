@@ -541,3 +541,18 @@ origem: Antigravity
 
 3. **Validação:**
    - `4/4` suítes Vitest (`57/57` testes passando), `API_TSC=0`, `WEB_TSC=0`.
+
+
+---
+
+## v3.8.55 — Limite Diário Configurável por Canal em Conexões (2026-12-23)
+
+1. **Backend:**
+   - [VulcanoDemandService.ts](file:///e:/ZapSender/apps/api/src/services/video/VulcanoDemandService.ts): `getChannelQuotas` valida `credentialsJson.dailyLimit` numérico finito (clamp `1..100`) antes de usar o padrão por rede (`YOUTUBE: 3`, `TIKTOK: 4`, `INSTAGRAM: 3`).
+   - [omnichannel.ts](file:///e:/ZapSender/apps/api/src/routes/omnichannel.ts): `PATCH /accounts/:id` faz merge seguro de `credentialsJson` preservando tokens existentes e aceita `dailyLimit` tanto dentro de `credentialsJson` quanto no topo do payload (clamp `1..100`).
+
+2. **Frontend:**
+   - [omnichannel/page.tsx](file:///e:/ZapSender/apps/web/src/app/(dashboard)/omnichannel/page.tsx): adicionado campo **Limite Diário de Publicações do Canal (Vídeos/Dia)** com presets (`3`, `5`, `10`, `20` para YouTube; `3`, `5`, `8`, `12` para demais redes) e explicação da cota de 10.000 unidades/dia da YouTube Data API v3 (`~1.600`/upload).
+
+3. **Validação:**
+   - `4/4` suítes Vitest (`58/58` testes passando), `API_TSC=0`, `WEB_TSC=0`.
