@@ -6,7 +6,7 @@ tags:
   - saas
   - flask
   - docker
-data: 2026-12-22
+data: 2026-12-23
 origem: Antigravity
 ---
 
@@ -86,9 +86,19 @@ origem: Antigravity
   - **4 novas estratégias estatísticas** (total de 13 estratégias disponíveis em `ALL_MODES` e por modalidade): **Ciclo das Dezenas** (`ciclo_fechamento`), **Fibonacci Áureo** (`fibonacci_aureo`), **Primos Harmônicos** (`primos_harmonicos`) e **Caos / Atrator** (`caos_atrator`), com gate server-side por plano (`403` no `Grátis` sem degustação, `200` com `usar_degustacao=True` e acesso irrestrito para Super Admin).
   - **Renomeação global para "Estratégia":** rótulos de UI e templates (`/`, `/dashboard`, `/admin/plans/new`, guia interativo e cards de planos) padronizados para `Estratégia`.
   - **Versionamento SemVer (`VERSION` = `1.0.0`):** exposto em `config.APP_VERSION`, header `X-App-Version: 1.0.0` em `GET /health` e exibido como `v1.0.0` na UI (`/`, `/dashboard`, `/admin/plans/new`).
+- **Release Oficial `v1.1.0` — Timemania (6ª Modalidade Oficial da Caixa) + Time do Coração (`VERSION`, `lotteries.py`, `data/timemania.csv`, `multi_engine.py`, `routes_analytics.py`, `sync_service.py`, `templates/dashboard.html`, `templates/landing.html`, `templates/plan_form.html`, `static/app.js`, `static/style.css`, commit `c05441d`, tag `v1.1.0`):**
+  - **Timemania (`⚽`, `#eab308`):** 6ª modalidade oficial da Caixa integrada ponta a ponta — universo `01–80`, `7` dezenas sorteadas, aposta fixa de `10` dezenas (`R$ 3,50`), Mini-Volante `8×10`, faixas de premiação `3..7 acertos`, `tem_time_coracao=True` e `9` estratégias (`equilibrado`, `quadrantes`, `ciclo_fechamento`, `fibonacci_aureo`, `primos_harmonicos`, `caos_atrator`, `quentes`, `guardioes`, `frios`), com base real de `150` concursos oficiais da Caixa (`data/timemania.csv`, concursos `2335..2484`, 70 clubes distintos) e seed automático em `LotteryConfig` (`valor_aposta_cents=350`).
+  - **Análise do Time do Coração & Laboratório completo:** `ultimo.time_coracao` exibido no Hero Card (`#ultimo-time-coracao`), painel de insights (`insights_modalidade.time_coracao` com top 5 mais sorteados `quentes` e top 5 mais atrasados `guardioes` ao lado de 4 quadrantes e terminações), recomendação `time_coracao: {nome, motivo}` em cada combinação gerada (`.team-badge`), fechamento reduzido (`12..20` base, padrão `14 -> 10` dezenas), simulador de bolão (odds exatas `1 em 26.472.637`), conferidor/auditoria e destaque automático de histórico premiado (`3..7 acertos`).
+  - **Versionamento SemVer (`VERSION` = `1.1.0`):** `GET /health` retorna `X-App-Version: 1.1.0` e UI (`/`, `/dashboard`, `/admin/modalidades`) exibe `v1.1.0` e **6 Modalidades Oficiais da Caixa**.
 
 ## Publicação Docker (GHCR) e Política Permanente de Release SemVer
-- **Release atual (`v1.0.0`, 2026-12-22):**
+- **Release atual (`v1.1.0`, 2026-12-23):**
+  - **Commit:** `c05441d` (`c05441d396de7e974ab546d27206228bddf615be`) | **Git Tag:** `v1.1.0`
+  - **Dual-Tag GHCR (`linux/amd64`):**
+    - `ghcr.io/alexbuzatto/momentodasorte:latest` -> `sha256:7e6c169fef17323f525d9e81a9e8a1e127c8ec07ba4e605b88174d1664bac436`
+    - `ghcr.io/alexbuzatto/momentodasorte:v1.1.0` -> `sha256:7e6c169fef17323f525d9e81a9e8a1e127c8ec07ba4e605b88174d1664bac436`
+  - **Smoke test container (2026-12-23):** `mds_verify_v110` na porta `18015` (`AUTO_SYNC=0`) — `GET /health` (`200`, `ok`, `X-App-Version: 1.1.0`) e `GET /` (`200`, contendo `Timemania`, `v1.1.0` e `⚽`) (removido após validação).
+- **Release anterior (`v1.0.0`, 2026-12-22):**
   - **Commit:** `db82304` (`db823047b49498cd52c679c9dfc87406a5b68b3e`) | **Git Tag:** `v1.0.0`
   - **Dual-Tag GHCR (`linux/amd64`):**
     - `ghcr.io/alexbuzatto/momentodasorte:latest` -> `sha256:a65e94accd1d6486ef1cc265bcf301d9e4c8f5eba2290b692b6716f40b568087`
@@ -104,4 +114,4 @@ origem: Antigravity
      `docker push --platform linux/amd64 ghcr.io/alexbuzatto/momentodasorte:latest`
      `docker push --platform linux/amd64 ghcr.io/alexbuzatto/momentodasorte:vX.Y.Z`
   6. Registrar commit, tag e digests nesta nota do cofre.
-- **Repositório GitHub (privado):** `https://github.com/alexbuzatto/momentodasorte` (branch `main`, commit local `db82304`, tag `v1.0.0`). O `git push origin main` com as credenciais locais retorna `Repository not found` porque o token local (`gh`/Argus fine-grained) não enxerga este repo privado; push requer PAT com acesso ao repositório.
+- **Repositório GitHub (privado):** `https://github.com/alexbuzatto/momentodasorte` (branch `main`, commit local `c05441d`, tag `v1.1.0`). O `git push origin main` com as credenciais locais retorna `Repository not found` porque o token local (`gh`/Argus fine-grained) não enxerga este repo privado; push requer PAT com acesso ao repositório.
