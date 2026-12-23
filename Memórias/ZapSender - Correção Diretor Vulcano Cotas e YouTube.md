@@ -504,3 +504,22 @@ origem: Antigravity
 4. **Validação:**
    - Commit `1ca4ff5`, tag `v3.8.53` enviada para `origin/main`.
    - `4/4` suítes Vitest (`56/56` testes), `API_TSC=0`, `WEB_TSC=0`.
+
+
+---
+
+## SupoClip v1.1.10 — Anti-Bot YouTube 100% Gratuito & Automático (PO Token + IPv4 + Rotação de Clientes + Cookies Opcionais) (2026-12-23)
+
+1. **Diagnóstico:**
+   - Em produção (`srv-riquest`), o Redis `MISCONF` foi resolvido e tarefas de 36 min concluíram transcrição normalmente (`0b99a115`).
+   - O erro `Failed to download video` da tarefa `#f9b3b68a` (`6ZzmtwcuMAk`) era `Sign in to confirm you're not a bot` do `yt-dlp`.
+   - O backend já incluía `deno` e `bgutil-ytdlp-pot-provider==2.0.2` instalados, mas só acionava o PO Token quando havia proxy pago (`YOUTUBE_PROXY_URL`).
+
+2. **Correções (`E:\supoclip\backend`, commit local + tag `v1.1.10`):**
+   - [config.py](file:///E:/supoclip/backend/src/config.py): adicionados `YOUTUBE_COOKIES_FILE` e `YOUTUBE_COOKIES_B64` (opcionais).
+   - [youtube_utils.py](file:///E:/supoclip/backend/src/youtube_utils.py): novos helpers `resolve_youtube_cookiefile` e `apply_direct_ytdlp_anti_bot_options` aplicando `source_address: "0.0.0.0"` (IPv4), `js_runtimes: {"deno": {}}`, `youtubepot-bgutilhttp` (`YOUTUBE_POT_PROVIDER_URL`) sem exigir proxy pago, rotação automática de `player_client` (`default` → `["tv", "mweb", "web"]` → `["android_vr", "tv_embedded", "mweb"]`) e cookies opcionais; pré-consulta `video_info == None` deixa de abortar antes dos retries.
+   - [transcription.py](file:///E:/supoclip/backend/src/media/transcription.py): fallback de legendas YouTube também aplica `apply_direct_ytdlp_anti_bot_options`.
+   - Teste unitário: [test_youtube_direct_antibot.py](file:///E:/supoclip/backend/tests/unit/test_youtube_direct_antibot.py).
+
+3. **Stacks locais sincronizadas (não commitadas):**
+   - [portainer-stack-supoclip.yml](file:///e:/ZapSender/portainer-stack-supoclip.yml) e [portainer-stack-riquest.yml](file:///E:/supoclip/portainer-stack-riquest.yml) atualizadas para `supoclip-backend:v1.1.10` + serviço `supoclip_pot_provider` (`brainicism/bgutil-ytdlp-pot-provider:2.0.2`) + `YOUTUBE_POT_PROVIDER_URL=http://supoclip_zapsender_supoclip_pot_provider:4416`.
