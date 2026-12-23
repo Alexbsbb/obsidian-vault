@@ -523,3 +523,21 @@ origem: Antigravity
 
 3. **Stacks locais sincronizadas (não commitadas):**
    - [portainer-stack-supoclip.yml](file:///e:/ZapSender/portainer-stack-supoclip.yml) e [portainer-stack-riquest.yml](file:///E:/supoclip/portainer-stack-riquest.yml) atualizadas para `supoclip-backend:v1.1.10` + serviço `supoclip_pot_provider` (`brainicism/bgutil-ytdlp-pot-provider:2.0.2`) + `YOUTUBE_POT_PROVIDER_URL=http://supoclip_zapsender_supoclip_pot_provider:4416`.
+
+
+---
+
+## v3.8.54 — Progresso Real do SupoClip na Fila & Botão Retentar Todos para Falhas MINING (2026-12-23)
+
+1. **Causa do `25%` fixo em `Em Produção`:**
+   - `GET /tasks/` no SupoClip não retorna `progress` nem `progress_message` — apenas `GET /tasks/{id}`.
+   - [VulcanoAutonomousAgentService.ts](file:///e:/ZapSender/apps/api/src/services/ai/VulcanoAutonomousAgentService.ts): `getConsolidatedQueueTasks` agora consulta `SupoClipIntegrationService.getTaskStatus(tId)` em paralelo (até 8 tarefas ativas, timeout de 3.5s) para exibir porcentagem e etapa reais, ignorando tarefas já finalizadas/falhadas.
+   - [VulcanoTaskListClean.tsx](file:///e:/ZapSender/apps/web/src/components/video-clipping/VulcanoTaskListClean.tsx): remove fallback fixo `|| 25` na barra e renderiza `0%` corretamente com `typeof clip.renderProgress === 'number'`.
+
+2. **Botão `Retentar Todos` corrigido:**
+   - Anteriormente `retryAllFailedItems` filtrava `.filter(i => !i.mediaCleaned)` e ignorava todos os itens `MINING` sem MP4 em disco.
+   - Agora republica itens com MP4 preservado (`withMedia`) e, para itens sem MP4 (`withoutMedia`), limpa os cards da fila, deduplica por demanda (até 5 demandas distintas), limpa cooldowns e dispara 1 ciclo limpo (`runAutonomousCycle`) por demanda em background.
+   - [VulcanoAgentWarRoom.tsx](file:///e:/ZapSender/apps/web/src/components/video-clipping/VulcanoAgentWarRoom.tsx): toast detalha publicados, falhas limpas e demandas reenviadas para novo corte.
+
+3. **Validação:**
+   - `4/4` suítes Vitest (`57/57` testes passando), `API_TSC=0`, `WEB_TSC=0`.
