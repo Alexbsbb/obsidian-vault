@@ -6,7 +6,7 @@ tags:
   - saas
   - flask
   - docker
-data: 2026-12-23
+data: 2026-12-24
 origem: Antigravity
 ---
 
@@ -97,9 +97,19 @@ origem: Antigravity
   - **Persistência e Isolamento Estrito (`GeneratedGame`):** nova tabela SQLAlchemy `generated_game` com auto-save compacto e resiliente em `POST /api/gerar`, `POST /api/palpite`, `POST /api/completar` e `POST /api/fechamento` (retornando `history_id`), isolada por `user_id` e com exclusão em cascata segura em `POST /admin/users/<uid>/delete` (`PRAGMA foreign_keys=ON` verificado).
   - **API REST de Histórico (`routes_analytics.py`):** `GET /api/historico` (paginado, filtros por `modalidade`, `data_inicio` e `data_fim` em horário de Brasília BRT/UTC-3, serialização completa com `dados.combinacoes`, `dados.fechamento_meta`, `fixas`, `time_coracao` e `historico_premiacao`), `POST /api/historico/<id>/excluir` / `DELETE /api/historico/<id>` (404 para registros de outros usuários) e `POST /api/historico/limpar` / `DELETE /api/historico` (limpeza restrita ao próprio usuário).
   - **UI & Reabrir no Painel (`dashboard.html`, `static/app.js`, `static/style.css`):** botão rápido `#btn-ir-historico` no topo, aba `🗂️ Histórico de Jogos` (`#pane-historico`) no Laboratório com filtros `#hist-filtro-mod`, `#hist-data-inicio`, `#hist-data-fim`, `#btn-hist-limpar-tudo`, cards responsivos `#hist-lista`, paginação `#hist-paginacao` e ações 1-clique (`↩ Reabrir jogo` restaurando gerador/fixas ou fechamento diretamente no painel, `🔍 Conferir` no Conferidor Histórico e `✕ Excluir`).
+- **Release Oficial `v1.4.0` — Menu "Meus Jogos" com Filtros Completos & Impressão de Volantes Oficiais da Caixa Atualizáveis (`VERSION`, `models.py`, `volante_templates.py`, `app.py`, `print_cards.py`, `routes_analytics.py`, `routes_saas.py`, `templates/base.html`, `templates/meus_jogos.html`, `templates/dashboard.html`, `templates/print_cards.html`, `templates/print_oficial.html`, `templates/admin_volantes.html`, `static/meus_jogos.js`, `static/app.js`, `static/style.css`, commit `f122e5b`, tag `v1.4.0`):**
+  - **Menu "Meus Jogos" (`/meus-jogos`):** página dedicada acessível na barra principal para todos os usuários logados (além de deep-linking `/dashboard?reabrir=<id>` e `/dashboard?conferir=<id>`), com 4 KPI cards alimentados por `stats` (`total_lotes`, `total_jogos`, `total_premiados`, `modalidade_top`, `modalidade_top_nome`), chips de período rápido (`Tudo`, `Hoje`, `7d`, `30d`), filtros completos em `GET /api/historico` (`modalidade`, `origem`, `estrategia`, `data_inicio`, `data_fim`, `dezena` simples/múltipla e `premiados`), detalhe isolado `GET /api/historico/<id>` (`404` para terceiros) e exclusão em lote isolada `POST /api/historico/excluir-lote`, além de impressão individual/em lote no volante oficial.
+  - **Volantes Oficiais da Caixa Atualizáveis (`VolanteTemplate` + `volante_templates.py` + `print_cards.py`):** tabela `volante_template` semeada automaticamente para as 6 modalidades (`megasena`, `lotofacil`, `quina`, `lotomania`, `duplasena`, `timemania`), acessível para **todos os planos** (`@login_required`) em `POST /imprimir` (folha A4 fiel ao volante oficial Caixa com marcas ópticas OMR, cabeçalho colorido com trevo, agrupamento multi-aposta com separação automática por quantidade de dezenas, barra "QUANTIDADE DE NÚMEROS MARCADOS", ordenação oficial `01..99, 00` na Lotomania, Aposta-Espelho `SIM`, Time do Coração na Timemania, Surpresinha/Teimosinha, código de barras e linha de corte) e `POST /imprimir/oficial` (calibração global em mm + fundo de referência do DB).
+  - **Gestão Super Admin (`/admin/volantes`):** link `Volantes` exclusivo para Super Admin (`403` para não-admins em todas as rotas `/admin/volantes*`), com edição ao vivo refletida imediatamente em `POST /imprimir`, reset para padrão Caixa (`POST /admin/volantes/<slug>/reset`), exportação/importação de pacotes JSON (`/admin/volantes/exportar`, `/admin/volantes/importar`) e sincronização via manifesto remoto (`/admin/volantes/sincronizar`).
 
 ## Publicação Docker (GHCR) e Política Permanente de Release SemVer
-- **Release atual (`v1.2.0`, 2026-12-23):**
+- **Release atual (`v1.4.0`, 2026-12-24):**
+  - **Commit:** `f122e5b` (`f122e5be421476cf6e191759631647b3c812eda4`) | **Git Tag:** `v1.4.0`
+  - **Dual-Tag GHCR (`linux/amd64`):**
+    - `ghcr.io/alexbuzatto/momentodasorte:latest` -> `sha256:cdd129173e8e0224865a4d4fe3f0d258bb4a6acd24fb7c53a695da6870f00cf5`
+    - `ghcr.io/alexbuzatto/momentodasorte:v1.4.0` -> `sha256:cdd129173e8e0224865a4d4fe3f0d258bb4a6acd24fb7c53a695da6870f00cf5`
+  - **Smoke test container (2026-12-24):** `mds_verify_v140` na porta `18018` (`AUTO_SYNC=0`) — `GET /health` (`200`, `ok`, `X-App-Version: 1.4.0`) e `GET /` (`200`, contendo `v1.4.0`) (removido após validação).
+- **Release anterior (`v1.2.0`, 2026-12-23):**
   - **Commit:** `6e4c3a0` (`6e4c3a07771f979e93f2cbaa15f6981e02ac67ac`) | **Git Tag:** `v1.2.0`
   - **Dual-Tag GHCR (`linux/amd64`):**
     - `ghcr.io/alexbuzatto/momentodasorte:latest` -> `sha256:e3f6fea0ce8afc06e0e203b500b76cce55f300b75e546e5ac033d6017235b83b`
