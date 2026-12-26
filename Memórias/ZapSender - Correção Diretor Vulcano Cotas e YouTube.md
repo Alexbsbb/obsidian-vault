@@ -590,3 +590,24 @@ origem: Antigravity
 - **Imagens GHCR:**
   - `ghcr.io/alexbuzatto/zapsender-api:v3.8.57` (+ `:latest`) — `sha256:f648d5a1a04488c307c56f92a006fe0640746de50628a176cf01d08760eec74a`
   - `ghcr.io/alexbuzatto/zapsender-web:v3.8.57` (+ `:latest`) — `sha256:35a966cc52aa191b2f0c1732f34978cc25f1555efc752ec2eca664651818efba`
+
+---
+
+## 2026-12-26 — Fidelidade Estrita à Demanda e Otimizador de Pesquisa IA (`ZapSender v3.8.58`)
+
+- **origem:** Antigravity
+- **tags:** `[zapsender, vulcano, fidelidade, scout, keywords, release]`
+- **commit:** `400db5b` (tag `v3.8.58`, push em `origin/main` + GHCR)
+
+### Causas raízes corrigidas
+1. **Nível 4 (`buildChannelRescueQueries`) abandonava o assunto em demandas específicas:** quando a busca principal secava, `runAutonomousCycle` caía em pautas irmãs do canal (`brandContext.searchKeywords` / `"lendas do futebol brasileiro"`) e zerava `subjectContext`. Agora o Nível 4 é restrito **apenas** a demandas `GENERIC_VIRAL`.
+2. **Vazamento de `brandContext.searchKeywords` e truncamento em 4 palavras:** `extractDemandSubjectContext` e `buildScoutSearchPlan` puxavam palavras-chave do canal para demandas específicas e cortavam frases em 4 palavras (ex.: perdendo `"Wright"`). Agora priorizam primeiro as keywords do usuário (até 6 palavras) e não vazam `brandContext.searchKeywords` quando `nicheTitle` está preenchido.
+3. **Falso positivo por primeiro nome comum no `scoutVideo` e `doesTaskMatchDemand`:** adicionado filtro `COMMON_GIVEN_NAME_TOKENS` (`roberto`, `carlos`, `jose`, `joao`, etc.) exigindo tokens distintivos (e `>= 2` matches distintivos quando disponíveis, senão match no título).
+4. **IA de "Melhorar com IA" inventando novos assuntos (`VulcanoKeywordOptimizerService.ts`):**
+   - `filterKeywordsStrictlyToUserSubjects` descarta qualquer sugestão da IA sem âncora do usuário, com novo nome próprio capitalizado/ano não digitado pelo usuário, ou com `>= 2` palavras fora da whitelist neutra de formato (`entrevista`, `podcast`, `história`, `análise`, etc.).
+   - `POST /vulcano/optimize-search-keywords` delegado ao novo serviço; prompts de `POST /vulcano/generate-briefing` e `enhanceChannelEditorialProfile` receberam regra explícita proibindo inventar novos temas/pessoas/times.
+
+### Verificação & Imagens GHCR
+- Vitest `8/8` suítes (`74/74` testes), `API_TSC=0`, `WEB_TSC=0`.
+- `ghcr.io/alexbuzatto/zapsender-api:v3.8.58` (+ `:latest`) — `sha256:2778470e0c0f72a3bb9921e804063269f3ef6c56b7cf682ed6503a9f59cbfed5`
+- `ghcr.io/alexbuzatto/zapsender-web:v3.8.58` (+ `:latest`) — `sha256:15e9dc0256f56e912000c070f79e028fcf7a0266d48879b100e42c859abda455`
