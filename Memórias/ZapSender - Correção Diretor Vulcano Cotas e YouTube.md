@@ -556,3 +556,37 @@ origem: Antigravity
 
 3. **Validação:**
    - `4/4` suítes Vitest (`58/58` testes passando), `API_TSC=0`, `WEB_TSC=0`.
+
+---
+
+## 2026-12-26 — Pacote de Resgate Completo + Legenda Inteligente por Idioma (`SupoClip v1.1.11` + `ZapSender v3.8.57`)
+
+- **origem:** Antigravity
+- **tags:** `[zapsender, supoclip, vulcano, legendas, whisper, shorts, release]`
+
+### 1. SupoClip `v1.1.11` (commit local `16bc7ca`, tag `v1.1.11`)
+- **Legenda inteligente por idioma (`src/media/subtitle_language.py`):**
+  - Áudio em Português (`pt`/`pt-BR` detectado por código ou heurística lexical) → desativa legendas queimadas (`add_subtitles = False`), vídeo sai limpo e renderização mais rápida.
+  - Áudio em idioma estrangeiro (`es`, `en`, `fr`, etc. — inclusive corrige transcrições antigas/cache forçadas como `pt`) → traduz os trechos do corte para `pt-BR` via LLM preservando `[start, end]` e queima legendas traduzidas.
+  - Novas envs nos stacks (`portainer-stack-supoclip.yml` e `E:\supoclip\portainer-stack-riquest.yml`): `TRANSCRIPTION_LANGUAGE=auto`, `SUBTITLES_ONLY_FOREIGN_LANGUAGE=true`, `SUBTITLE_TARGET_LANGUAGE=pt-BR`, `LOCAL_WHISPER_MAX_DURATION_SECONDS=480`.
+- **Correção do travamento em 30% (`src/media/transcription.py`):**
+  - Extração de áudio em `32k` mono MP3 (era `64k`).
+  - Quebra automática em blocos de `5 min` (`300s`) sempre que o áudio passar de `8 min` (`480s`) ou `10 MB` (era `1200s` / `23 MB`).
+  - Timeout por requisição Whisper API reduzido de `180s` para `65s`.
+  - Bloqueio do fallback para Whisper local em CPU PyTorch em vídeos `> 480s` (evita travar o worker por 15–25 min no `_WHISPER_LOCK`).
+- **Build & Testes:** CPU-only (`BACKEND_CPU_ONLY=true`), `15/15` testes OK dentro do container (`8` novos de legenda/fast-whisper + `4` cascata Whisper + `3` anti-bot YouTube).
+- **Imagem GHCR:** `ghcr.io/alexbuzatto/supoclip-backend:v1.1.11` (+ `:latest`) — `sha256:dd2e30268891e2ddc2f829599f97491050efa8aa4fd3ea4b0b18058d4b04b99c`.
+
+### 2. ZapSender `v3.8.57` (commit `1cf5141`, tag `v3.8.57`, push em `origin/main` + GHCR)
+- **Proteção contra sequestro de Shorts para 16:9 (`VulcanoAutonomousAgentService.ts` + `VulcanoStrategyIntelService.ts`):**
+  - Demandas `9:16_VERTICAL` explícitas nunca mais são convertidas para `16:9_HORIZONTAL`.
+  - Modo `formatIsAuto` limita 16:9 a no máximo 1 a cada 4 vídeos usando `recentPublishedFormats` (bloqueia se houve `16:9_HORIZONTAL` nos últimos 3 posts).
+  - `SUBSCRIBER_ACCELERATION` não força mais override horizontal em canais Shorts.
+- **Fim dos vídeos horizontais de ~1 min:** `isHorizontalClipTooShort` subiu de `< 75s` para `< 120s`, com resgate automático para `9:16_VERTICAL` se o retry `extended` ainda vier curto em demandas não-estritas.
+- **Scout ágil (`4–20 min`):** bônus `+22` para vídeos `4–20 min`, `+8` para `20–30 min`, penalidade `-18` para `> 40 min`.
+- **Menos burocracia / menos descartes:** `isVerticalNarrativeClipTooShort` caiu de `< 35s` para `< 15s`; `reviewAndApprovePackageAsDirector` mantém aprovação prática sem descartar o último MP4 pronto por críticas subjetivas.
+- **Decisão preservada:** `auditFinalPackageBeforePublish` manteve o loop de revisão Compliance → Copywriter para não quebrar o contrato validado em `vulcanoStrategyComplianceCouncil.test.ts`.
+- **Testes & Typecheck:** Vitest `7/7` suítes (`39/39` testes), `API_TSC=0`, `WEB_TSC=0`.
+- **Imagens GHCR:**
+  - `ghcr.io/alexbuzatto/zapsender-api:v3.8.57` (+ `:latest`) — `sha256:f648d5a1a04488c307c56f92a006fe0640746de50628a176cf01d08760eec74a`
+  - `ghcr.io/alexbuzatto/zapsender-web:v3.8.57` (+ `:latest`) — `sha256:35a966cc52aa191b2f0c1732f34978cc25f1555efc752ec2eca664651818efba`
