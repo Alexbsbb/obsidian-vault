@@ -6,7 +6,7 @@ tags:
   - saas
   - flask
   - docker
-data: 2026-12-24
+data: 2026-12-27
 origem: Antigravity
 ---
 
@@ -101,9 +101,18 @@ origem: Antigravity
   - **Menu "Meus Jogos" (`/meus-jogos`):** página dedicada acessível na barra principal para todos os usuários logados (além de deep-linking `/dashboard?reabrir=<id>` e `/dashboard?conferir=<id>`), com 4 KPI cards alimentados por `stats` (`total_lotes`, `total_jogos`, `total_premiados`, `modalidade_top`, `modalidade_top_nome`), chips de período rápido (`Tudo`, `Hoje`, `7d`, `30d`), filtros completos em `GET /api/historico` (`modalidade`, `origem`, `estrategia`, `data_inicio`, `data_fim`, `dezena` simples/múltipla e `premiados`), detalhe isolado `GET /api/historico/<id>` (`404` para terceiros) e exclusão em lote isolada `POST /api/historico/excluir-lote`, além de impressão individual/em lote no volante oficial.
   - **Volantes Oficiais da Caixa Atualizáveis (`VolanteTemplate` + `volante_templates.py` + `print_cards.py`):** tabela `volante_template` semeada automaticamente para as 6 modalidades (`megasena`, `lotofacil`, `quina`, `lotomania`, `duplasena`, `timemania`), acessível para **todos os planos** (`@login_required`) em `POST /imprimir` (folha A4 fiel ao volante oficial Caixa com marcas ópticas OMR, cabeçalho colorido com trevo, agrupamento multi-aposta com separação automática por quantidade de dezenas, barra "QUANTIDADE DE NÚMEROS MARCADOS", ordenação oficial `01..99, 00` na Lotomania, Aposta-Espelho `SIM`, Time do Coração na Timemania, Surpresinha/Teimosinha, código de barras e linha de corte) e `POST /imprimir/oficial` (calibração global em mm + fundo de referência do DB).
   - **Gestão Super Admin (`/admin/volantes`):** link `Volantes` exclusivo para Super Admin (`403` para não-admins em todas as rotas `/admin/volantes*`), com edição ao vivo refletida imediatamente em `POST /imprimir`, reset para padrão Caixa (`POST /admin/volantes/<slug>/reset`), exportação/importação de pacotes JSON (`/admin/volantes/exportar`, `/admin/volantes/importar`) e sincronização via manifesto remoto (`/admin/volantes/sincronizar`).
+- **Release Patch `v1.4.1` — Correção de Erro 500 Intermitente & Resiliência do Pool PostgreSQL (`VERSION`, `Dockerfile`, `app.py`, `auth_utils.py`, `sync_service.py`, `volante_templates.py`, commit `23e733f`, tag `v1.4.1`):**
+  - **Causa raiz:** (1) Gunicorn rodava com `--preload`, compartilhando sockets `psycopg2` e a thread `caixa-auto-sync` entre processo pai e worker após `fork()` (causando desconexões/corrupção de protocolo); (2) SQLAlchemy sem `pool_pre_ping`, `pool_recycle` ou TCP keepalives permitia reuso de conexões PostgreSQL encerradas por ociosidade/rede; (3) exceções em queries defensivas (`sync_service`, `volante_templates`, `auth_utils`) podiam deixar a sessão em estado `PendingRollbackError` contaminando requisições subsequentes.
+  - **Correções aplicadas:** removido `--preload` no `Dockerfile` e adicionados `--timeout 120 --graceful-timeout 30 --keep-alive 5`; criado `build_engine_options(db_uri)` em `app.py` (`pool_pre_ping=True` sempre; para PostgreSQL: `pool_recycle=240`, `pool_size=10`, `max_overflow=10`, `pool_timeout=30`, TCP `keepalives=1/30/10/5`, preservando `StaticPool` em SQLite `:memory:`); limpeza pós-bootstrap (`db.session.remove()` + `db.engine.dispose()` fora de `:memory:`); `@app.teardown_request` com rollback em exceção e `@app.errorhandler(500)` com rollback, log, JSON em `/api/*` e página HTML limpa com botão `"Recarregar página"` em rotas browser; retry único com rollback + dispose em `auth_utils.current_user()` para `OperationalError`/`InterfaceError`/`PendingRollbackError` e proteção de `check_plan_expiration()`; `_safe_rollback()` e `finally: db.session.remove()` em `sync_service.py` e `_safe_rollback()` em `volante_templates.py`.
 
 ## Publicação Docker (GHCR) e Política Permanente de Release SemVer
-- **Release atual (`v1.4.0`, 2026-12-24):**
+- **Release atual (`v1.4.1`, 2026-12-27):**
+  - **Commit:** `23e733f` (`23e733f438998c4437a17093d07a5e1012b85d74`) | **Git Tag:** `v1.4.1`
+  - **Dual-Tag GHCR (`linux/amd64`):**
+    - `ghcr.io/alexbuzatto/momentodasorte:latest` -> `sha256:50ab89456088d0a8b26fae7df87da62ff791fd6ca0c48a7a3b9aa8d3e42a3daa`
+    - `ghcr.io/alexbuzatto/momentodasorte:v1.4.1` -> `sha256:50ab89456088d0a8b26fae7df87da62ff791fd6ca0c48a7a3b9aa8d3e42a3daa`
+  - **Smoke test container (2026-12-27):** `mds_verify_v141` na porta `18019` (`AUTO_SYNC=0`) — `GET /health` (`200`, `ok`, `X-App-Version: 1.4.1`), `GET /` (`200`, contendo `v1.4.1`) e logs Gunicorn limpos sem tracebacks/erros (removido após validação).
+- **Release anterior (`v1.4.0`, 2026-12-24):**
   - **Commit:** `f122e5b` (`f122e5be421476cf6e191759631647b3c812eda4`) | **Git Tag:** `v1.4.0`
   - **Dual-Tag GHCR (`linux/amd64`):**
     - `ghcr.io/alexbuzatto/momentodasorte:latest` -> `sha256:cdd129173e8e0224865a4d4fe3f0d258bb4a6acd24fb7c53a695da6870f00cf5`
