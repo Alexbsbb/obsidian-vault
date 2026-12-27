@@ -611,3 +611,31 @@ origem: Antigravity
 - Vitest `8/8` suítes (`74/74` testes), `API_TSC=0`, `WEB_TSC=0`.
 - `ghcr.io/alexbuzatto/zapsender-api:v3.8.58` (+ `:latest`) — `sha256:2778470e0c0f72a3bb9921e804063269f3ef6c56b7cf682ed6503a9f59cbfed5`
 - `ghcr.io/alexbuzatto/zapsender-web:v3.8.58` (+ `:latest`) — `sha256:15e9dc0256f56e912000c070f79e028fcf7a0266d48879b100e42c859abda455`
+
+
+---
+
+## 2026-12-26 — Agendamentos BRT, Visibilidade na Aba `Agendados` e Categoria do Nicho como Regra Principal (`ZapSender v3.8.59`)
+
+- **origem:** Antigravity
+- **tags:** `[zapsender, vulcano, agendamentos, brasilia, categoria, nicho, release]`
+- **commit:** `431f7b1` (tag `v3.8.59`, push em `origin/main` + GHCR)
+
+### 1. Agendamentos & Horários em Horário de Brasília (`Agendados = 0` corrigido)
+- **`VulcanoDemandService.ts`:** `getOptimalPublishTime` e `getCustomScheduleDate` passaram a calcular slots no fuso `America/Sao_Paulo` (`buildSaoPauloDate`, UTC-3) em vez do UTC do container.
+- **`VulcanoAutonomousAgentService.ts`:**
+  - Corrigidos `staggeredPrimaryAccountId` e `shouldScheduleYtPeak` para que demandas de canal único / 1 post por dia no YouTube em `PEAK_TIMES_TREND_AGENT` ou `CUSTOM_TIME` agendem de fato em `SCHEDULED`.
+  - Preservado status `SCHEDULED` em `pipelineHistory` (sem sobrescrever para `PUBLISHED`) e corrigido bug real em `runAutonomousCleanupSweep`: `isScheduledInQueue` agora é avaliado antes de `isPublished`/`isDup`, impedindo que a faxina automática remova itens agendados cujo `clipId` já entrou em `publishedClipIds`.
+  - `getConsolidatedQueueTasks` enriquecido com `postIds`/`primaryPostId`/`accountName` (`SCHEDULED`), `plannedPublishFor`/`plannedScheduleLabel` (`PENDING`) e `upcomingSchedule` (próximo slot exato em BRT de cada demanda ativa).
+- **`apps/api/src/routes/video.ts`:** adicionado suporte a `scheduleForPeak` em `POST /vulcano/publish-immediate` e nova rota `POST /vulcano/schedule-clip`.
+- **`VulcanoTaskListClean.tsx`:** formatação em horário de Brasília, selo `Previsto` + botão **Agendar** na aba `Na Fila`, botões **Publicar Agora** / **Cancelar** na aba `Agendados`, e painel **"Agenda Prevista das Próximas Postagens (Horário de Brasília)"** dentro de `Agendados`.
+
+### 2. Categoria do Nicho como Regra Principal
+- **`VulcanoCategoryProfileService.ts` (novo):** perfis centralizados para `SPORTS`, `HUMOR`, `HORROR`, `SERIOUS`, `CURIOSITY`, `FINANCE`, `TECH` e `CUSTOM` com rótulos PT-BR, âncora primária de busca, palavras-chave de domínio, filtro anti-homônimos (`offCategoryNoiseTerms`, ex.: bloquear K-pop `"ZICO"` e pássaro `"Garrincha"` em `SPORTS`), tokens modificadores permitidos e diretiva obrigatória de prompt.
+- Conectado em `extractDemandSubjectContext`, `buildScoutSearchPlan`, `scoutVideo`, `reviewAndApprovePackageAsDirector`, `discoverViralTrendForGenericDemand`, `VulcanoKeywordOptimizerService`, `POST /vulcano/generate-briefing` e `VulcanoEditorialCuratorService.enhanceChannelEditorialProfile`.
+
+### Verificação & Imagens GHCR
+- Vitest `9/9` suítes (`77/77` testes), `API_TSC=0`, `WEB_TSC=0`.
+- `ghcr.io/alexbuzatto/zapsender-api:v3.8.59` (+ `:latest`) — `sha256:808fa6593ce76545b6e435bfc9aa35a618d9a396bfdd1c6d3d617863a160ca54`
+- `ghcr.io/alexbuzatto/zapsender-web:v3.8.59` (+ `:latest`) — `sha256:ada97798b135ba83499e60e0bc8557595b02ed081b8e303bdf7f424ae59574ce`
+- `portainer-stack-riquest.yml` (local) já apontado para `:v3.8.59`.
