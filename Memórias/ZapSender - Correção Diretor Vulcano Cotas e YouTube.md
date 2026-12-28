@@ -692,3 +692,27 @@ origem: Antigravity
 - `ghcr.io/alexbuzatto/zapsender-api:v3.8.62` (+ `:latest`) — `sha256:779bc317cb00a7ce3b8e43d6d6420d7d28782b761c61fa28f8f67c29599e66a6`
 - `ghcr.io/alexbuzatto/zapsender-web:v3.8.62` (+ `:latest`) — `sha256:5c66ad1f8511c1102e7b6137f8a70b0603dfb44773c4bc5b6ef30b5b227cf5b9`
 - `portainer-stack-riquest.yml` (local) já apontado para `:v3.8.62`.
+
+
+---
+
+## 2026-12-28 — Compliance Anti-Arquivo de TV, Teto 58s YouTube Shorts & Radar Content ID (`ZapSender v3.8.63`)
+
+- **origem:** Antigravity
+- **tags:** `[zapsender, vulcano, compliance, copyright, content-id, shorts, youtube, release]`
+- **commit:** `5e45587` (tag `v3.8.63`, push em `origin/main` + GHCR)
+
+### Caso real corrigido
+- `"Diego Maradona and Butragueño - Rare interview/entrevista in 1986 in Spa 🔥 #Shorts"` (`1:42`) passou pelo Compliance e levou bloqueio mundial por Content ID (limite de duração de Shorts).
+
+### 4 camadas de blindagem implementadas
+1. **Emissoras e arquivos internacionais (`VulcanoComplianceAndCouncilService.detectRestrictedCopyrightOwner`):** adicionados `RTVE`, `TVE`, `Movistar`, `Mediapro`, `LaLiga`, `El Chiringuito`, `TyC Sports`, `TV Pública`, `Telefe`, `El Trece`, `Fox Sports`, `BBC`/`BBC Sport`, `ITV`, `Sky Sports`, `BT Sport`, `DAZN`, `RAI`/`RAI Sport`, `Mediaset`, `Canal+`, `INA`, `TF1`, `ARD`, `ZDF`, `AP Archive`, `Reuters`, `Getty Images`, `British Pathé`, `Olympic Channel`, `World Cup Archive`.
+2. **Filtro anti-arquivo de TV antigo (`detectVintageTvArchiveRisk`):** bloqueia **antes do corte** gravações brutas e entrevistas antigas de TV (`1950–2004`, ex.: `"Rare interview in 1986"`) mesmo repostadas por canais terceiros, preservando liberação para podcasts modernos e canais de história/análise (`MODERN_PODCAST_OR_ANALYSIS_REGEX` inclui `historia`). Refinado para não dar falso positivo apenas por `de 1981` / `em 1981` sem sinal de arquivo televisivo.
+3. **Teto seguro `<= 58s` para YouTube Shorts (`VulcanoAutonomousAgentService` + `auditFinalPackageBeforePublish`):** `clipLength: 'medium'`, instrução anti-Content ID (`25–58s`), `computeCompositeClipScore` com `+12` (`25–58s`) e `-28` (`> 60s`), e bloqueio pós-corte `enforceShortsMax60` quando `> 60s` em demandas com `antiCopyrightFilter !== false` (sem `60_90_COMPLETE_STORY`).
+4. **Radar pós-publicação + Blacklist permanente (`omnichannelService.ts` + `VulcanoComplianceAndCouncilService`):** `fetchYouTubeVideosEngagement` passou a consultar `part=snippet,statistics,status,contentDetails`, detectando `rejectionReason === 'copyright'` e `regionRestriction.blocked` (`BR` ou `>= 20` países). Ao detectar bloqueio, `monitorVideosAndEngage` registra incidente `YOUTUBE_COPYRIGHT_BLOCKED` e adiciona vídeo + canal de origem em `vulcano_copyright_blacklist.json`, barrando reincidentes desde o `scoutVideo`.
+
+### Verificação & Imagens GHCR
+- Vitest `10/10` suítes (`94/94` testes, incluindo novo [vulcanoAntiCopyrightCompliance.test.ts](file:///e:/ZapSender/apps/api/src/services/ai/__tests__/vulcanoAntiCopyrightCompliance.test.ts)), `API_TSC=0`, `WEB_TSC=0`.
+- `ghcr.io/alexbuzatto/zapsender-api:v3.8.63` (+ `:latest`) — `sha256:fd653b661297c90c1b03c648296a0c2c34523ab579adde798fd384b10474c8d6`
+- `ghcr.io/alexbuzatto/zapsender-web:v3.8.63` (+ `:latest`) — `sha256:b236d608f35f1463093c3f10c4002837a8c3c62b59d73727ce832f4b9dd3e695`
+- `portainer-stack-riquest.yml` (local) já apontado para `:v3.8.63`.
