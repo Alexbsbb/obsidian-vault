@@ -6,7 +6,7 @@ origem: Antigravity
 
 # Relatório de Calibração e Backtest — Opções Binárias (Forex/Crypto)
 
-> **Gerado em:** 2026-12-28T20:32:58.336999+00:00
+> **Gerado em:** 2026-12-28T20:35:16.211076+00:00
 > **Aviso:** Ferramenta de apoio à decisão e estudo quantitativo — não executa ordens reais.
 
 > **Gestão:** Simulação em **mão fixa (sem Martingale)**.

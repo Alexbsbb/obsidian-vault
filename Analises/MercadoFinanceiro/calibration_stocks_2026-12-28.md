@@ -6,7 +6,7 @@ origem: Antigravity
 
 # Relatório de Calibração e Backtest — Ações B3
 
-> **Gerado em:** 2026-12-28T20:32:55.228862+00:00
+> **Gerado em:** 2026-12-28T20:35:12.165093+00:00
 > **Aviso:** Ferramenta de apoio à decisão e estudo quantitativo — não executa ordens reais.
 
 ## Métricas Consolidadas (Ações B3)

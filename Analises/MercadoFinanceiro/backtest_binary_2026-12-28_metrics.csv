@@ -1,0 +1,2 @@
+mode,date,generated_at,total_trades,itm,otm,atm,decisive_trades,payout,win_rate,breakeven_win_rate,ev_per_trade,ev_pct,roi_fixed_stake_pct,total_units_pnl,max_losing_streak,max_drawdown_pct,stake_mode,primary_expiry_candles,primary_expiry_win_rate,primary_expiry_ev_pct
+binary,2026-12-28,2026-12-28T20:35:23.399889+00:00,131,68,58,5,126,0.85,53.97,54.05,-0.0016,-0.16,-0.15,-0.2,5,16.27,mão fixa (sem Martingale),1,60.53,11.97
