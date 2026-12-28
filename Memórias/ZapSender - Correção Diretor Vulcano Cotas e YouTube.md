@@ -716,3 +716,25 @@ origem: Antigravity
 - `ghcr.io/alexbuzatto/zapsender-api:v3.8.63` (+ `:latest`) — `sha256:fd653b661297c90c1b03c648296a0c2c34523ab579adde798fd384b10474c8d6`
 - `ghcr.io/alexbuzatto/zapsender-web:v3.8.63` (+ `:latest`) — `sha256:b236d608f35f1463093c3f10c4002837a8c3c62b59d73727ce832f4b9dd3e695`
 - `portainer-stack-riquest.yml` (local) já apontado para `:v3.8.63`.
+
+
+---
+
+## 2026-12-28 — Upgrade da Autonomia do Agente Social / Comunidade (`ZapSender v3.8.64`)
+
+- **origem:** Antigravity
+- **tags:** `[zapsender, vulcano, comunidade, social, comentarios, multi-canal, cota, release]`
+- **commit:** `cdda969` (tag `v3.8.64`, push em `origin/main` + GHCR)
+
+### 5 melhorias implementadas
+1. **Retry automático de respostas com falha (`VulcanoAutonomousAgentService.ts`):** `commentId` só é adicionado em `processedCommentIds` quando o resultado NÃO é `REPLY_FAILED`/`LIKE_FAILED` (protegido contra spam no mesmo ciclo por `attemptedInThisRun`), garantindo retry automático no próximo ciclo de 15 min após falhas transitórias de rede/OAuth.
+2. **Suporte multi-canal YouTube (`omnichannelService.ts`):** novo `fetchAllYouTubeChannelsEngagement` (com fallback para `fetchYouTubeVideosEngagement` se `findMany` não retornar contas) e suporte a `accountId` em `fetchYouTubeVideosEngagement`, `replyToYouTubeComment`, `likeYouTubeComment` e `moderateYouTubeComment` — cada resposta/moderação sai exatamente pelo canal dono do vídeo.
+3. **Proteção de cota da YouTube Data API v3 (`schedulerSettings`):** novos campos persistidos `communityAutoReplyEnabled` (`true`), `maxCommunityRepliesPerCycle` (`8`, clamp `1..25`) e `maxCommunityRepliesPerDay` (`30`, clamp `5..150`, contado em `America/Sao_Paulo`), evitando que um Short viral esgote a cota diária usada para uploads.
+4. **Telemetria real no Centro de Comando (`SOCIAL`):** `monitorVideosAndEngage` agora reporta `HEALTHY` / `DEGRADED` para `SOCIAL` e registra incidente `YOUTUBE_COMMENTS_SCOPE_LIMITED` (`WARN`) quando faltar escopo `youtube.force-ssl`.
+5. **Toggle próprio na UI (`VulcanoAgentWarRoom.tsx`) + contra-pergunta natural:** botão `Pausar Auto-Resposta` / `Ativar Auto-Resposta` no painel do Scheduler (com resumo da proteção `máx. 8/ciclo • 30/dia`) e prompt atualizado (limite `145` chars) incentivando contra-pergunta curta e natural quando o inscrito abre debate.
+
+### Verificação & Imagens GHCR
+- Vitest `6/6` suítes (`41/41` testes, incluindo novo [vulcanoSocialAgentAutonomy.test.ts](file:///e:/ZapSender/apps/api/src/services/ai/__tests__/vulcanoSocialAgentAutonomy.test.ts)), `API_TSC=0`, `WEB_TSC=0`.
+- `ghcr.io/alexbuzatto/zapsender-api:v3.8.64` (+ `:latest`) — `sha256:4dae4627cbed8bb7b3c781880b4f254f3282c5581ebfce96a2390b5154db8782`
+- `ghcr.io/alexbuzatto/zapsender-web:v3.8.64` (+ `:latest`) — `sha256:85e7adcfd2335fca43008d21cc54eb934aa348d88766994155f49afd4230e2ca`
+- `portainer-stack-riquest.yml` (local) já apontado para `:v3.8.64`.

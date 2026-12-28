@@ -1,0 +1,43 @@
+---
+tags: [memoria, arquitetura, mercado-financeiro, opcoes-binarias, python]
+data: 2026-12-28
+origem: Antigravity
+---
+# Bússola da Intuição Financeira — Arquitetura e Decisões
+
+Sistema quantitativo multi-fator em Python localizado em `e:\analsiegrafica\automated-analysis\` para análise de **Ações B3** e **Opções Binárias (Forex/Crypto)**.
+
+> **Aviso:** Ferramenta de apoio à decisão e estudo quantitativo — não executa ordens reais.
+
+## Escopo e Ativos Padrão
+- **Ações B3 (`mode="stocks"`):** `PETR4.SA`, `VALE3.SA`, `BBDC4.SA` (timeframe padrão `15m`).
+- **Opções Binárias (`mode="binary"`):** `EURUSD=X`, `GBPUSD=X`, `USDJPY=X`, `BTC-USD`, `ETH-USD` (timeframe padrão `5m`, expiração configurável em velas e payout de referência `0.85`).
+- Normalização automática de tickers (`PETR4` → `PETR4.SA`, `EURUSD`/`EUR/USD` → `EURUSD=X`, `BTCUSD` → `BTC-USD`, `XAUUSD` → `GC=F`).
+
+## Estrutura de Módulos
+- `config.py` — Contratos (`LayerSignal`, `AnalysisResult`), constantes, pesos Bayesianos padrão, normalização/inferência de modo, formatação de preços e caminhos de saída Obsidian.
+- `data_feed.py` — Ingestão via `yfinance`, achatamento de MultiIndex, cache acumulativo SQLite (`market_cache.sqlite`), respeito aos limites intradiários do Yahoo Finance (`1m` 7d, `2m/5m/15m` 60d, `1h` 730d) e proxy causal de volume para Forex (`range_proxy`).
+- **6 Camadas Analíticas (estritamente causais e invariantes de escala):**
+  1. `structure.py` — OCO/OCOI, triângulos, canais e zonas de suporte/resistência.
+  2. `volume_leak.py` — Picos de volume/atividade sem gap e sem candle extremo (`VOLUME_INSTITUCIONAL_UP`/`DOWN`).
+  3. `entropy_trap.py` — Entropia de Shannon sobre retornos discretizados + compressão + rompimento (`ZONA_DESPORTACAO_BREAK`).
+  4. `genetic_memory.py` — DNA OHLCV vetorizado via NumPy batched matmul (`horizon=5` ações / `horizon=expiry_candles` OB).
+  5. `pattern_break.py` — Desvio residual de ciclos/autocorrelação via `z-score` (`PATTERN_BREACH`).
+  6. `classical.py` — RSI(14) + divergências, MACD(12,26,9), Bollinger(20,2) e Volume EMA(20).
+- `bayesian_filter.py` — Posterior log-space com guardrail multi-fator (sinal isolado < 80%, ≥2 camadas para BUY/SELL/CALL/PUT >85%, ≥3 para STRONG >95%) e detector de contradição (`ANÁLISE_QUEBRADA`).
+- `signal_generator.py` — Integração das 6 camadas + filtro Bayesiano para B3 e OB (cálculo de `binary_action`, `expiry_label` e `estimated_ev`).
+- `backtester.py` — Backtest em **mão fixa (sem Martingale)** para ações e OB (`ITM`/`OTM`/`ATM`, WR líquido, Breakeven `1/(1+b)`, EV, ROI, Max Losing Streak), auto-calibração cronológica 60/40 (`calibrated_weights.json`) e exportação Markdown/CSV.
+- `alert_engine.py` — Gating estrito (`STRONG_BUY`/`STRONG_CALL`, `STRONG_SELL`/`STRONG_PUT`, `ANÁLISE_QUEBRADA`), formatação diferenciada B3 vs OB, `TelegramAlertBot` (`/analisar`, `/binaria`, `/ob`, `/status`, `/backtest`) com modo dry-run seguro, e painel Flask dark mode (`/`, `/api/health`, `/api/signals`, `/api/analyze/<ticker>`).
+- `main.py` — CLI unificada (`--mode`, `--analyze`, `--multi-tf`, `--interval`, `--expiry`, `--payout`, `--days`, `--backtest`, `--calibrate`, `--cron-run`, `--bot`, `--web --port`).
+
+## Decisões Técnicas Chave
+1. **Zero look-ahead bias:** Todas as 6 camadas e a calibração (split cronológico 60/40) usam apenas informação passada/presente (`<= t`).
+2. **Proxy de volume para Forex:** Quando `Volume` falta ou tem >80% zeros, usa-se amplitude relativa normalizada por média móvel causal (`range_proxy`), evitando `NaN` e preservando `volume_leak`, `genetic_memory` e `classical`.
+3. **Gestão Anti-Martingale:** Backtests de OB avaliam exclusivamente mão fixa (`+payout` no ITM, `-1.0` no OTM, `0.0` no ATM).
+4. **Zero ruído nos alertas:** Telegram dispara exclusivamente em `STRONG_BUY`/`STRONG_CALL`, `STRONG_SELL`/`STRONG_PUT` ou `ANÁLISE_QUEBRADA`.
+5. **Persistência dupla:** Relatórios Markdown (com frontmatter YAML) e CSV exportados tanto para `E:\CofreObsidian\Analises\MercadoFinanceiro\` quanto para `automated-analysis/reports/`.
+
+## Links Relacionados
+- Projeto local: `e:\analsiegrafica\automated-analysis\README.md`
+- Relatórios no cofre: `E:\CofreObsidian\Analises\MercadoFinanceiro\`
+- Índice de Memórias: [[00 - Índice Memórias]]
