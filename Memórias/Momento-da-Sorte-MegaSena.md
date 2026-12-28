@@ -111,9 +111,18 @@ origem: Antigravity
 - **Release Patch `v1.5.1` — Hints Dinâmicos de Fechamento & Conferidor para Todas as 6 Modalidades (`VERSION`, `templates/dashboard.html`, `static/app.js`, commit `ec2d7d3`, tag `v1.5.1`):**
   - **Fonte única de metadados no frontend (`getWheelConfig`, `getConfConfig`, `atualizarHintsVaziosModalidade`):** cobre todas as 6 modalidades (`megasena` 8–15 / 6–20, `lotofacil` 16–20 / 15–20, `quina` 7–15 / 5–15, `duplasena` 8–15 / 6–15, `timemania` 12–20 / 10 fixas, `lotomania` carteira 4 quadrantes 50 dez. / 50 fixas), sincronizando labels, placeholders (Pro multi-linha e Grátis linha única), guias (`#wheel-guide`, `#gen-wheel-hint`), cópia de bloqueio Pro (`#lock-fechamento-desc`, removendo `"8 a 15"` fixo) e hints vazios (`data-empty-hint="1"` em `#conf-resultado`, `#wheel-resultado` e `#bolao-resultado`).
   - **Troca de modalidade & validações:** `selecionarModalidade` limpa `#conf-input` e reseta os hints vazios; Lotomania trava/desabilita seletores de fechamento para carteira fixa de 50 dezenas; conferidor corrige faixa inicial da Mega-Sena para `6 a 20 dezenas` e mensagens de validação para apostas de tamanho fixo (`Timemania` 10, `Lotomania` 50); `enviarLoteParaFechamento` respeita `minBase=7` na Quina.
+- **Release Patch `v1.5.2` — Geração e Fechamento de até 200 Jogos por Lote nas 6 Modalidades e Planos (`VERSION`, `config.py`, `models.py`, `auth_utils.py`, `routes_saas.py`, `routes_analytics.py`, `bussola_core.py`, `multi_engine.py`, `strategy_engine.py`, `templates/plan_form.html`, `templates/dashboard.html`, `static/app.js`, commit `4dc3ac1`, tag `v1.5.2`):**
+  - **Limites ampliados para 200:** `config.JOGOS_MAX = 200` e `config.FECHAMENTO_JOGOS_MAX = 200` (antes `20`/`30`), refletidos em `Plan.to_entitlements`, `user_entitlements` (Super Admin / Admin Acesso Total), formulário `/admin/plans/new` (`max_games` até `200`), Dashboard (`#qtd`, `#gen-wheel-max-jogos`, `#wheel-max-jogos`, `window.APP_JOGOS_MAX = 200`) e `static/app.js` (`MAX_JOGOS_SISTEMA`, `MAX_WHEEL_JOGOS = 200`), mantendo bloqueio rigoroso por plano (`403` acima de `max_games`, `400` acima de `200`).
+  - **Otimização e garantia de unicidade até 200 jogos:** removidos tetos intermediários (`min(..., 60)` / `min(..., 600)` / `min(80, ...)`), diversificação otimizada com bitmasks + tracking incremental de sobreposição em `bussola_core.py`, `multi_engine.py` e `strategy_engine.py`, fallback progressivo + enumeração exata para assegurar contagem exata de combinações únicas (50–200), cobertura gulosa incremental em fechamentos (`max_jogos` até 200), persistência integral em `GET /api/historico` (`total_jogos == 50..200`) e impressão oficial limpa em `POST /imprimir` (até 200 jogos).
 
 ## Publicação Docker (GHCR) e Política Permanente de Release SemVer
-- **Release atual (`v1.5.1`, 2026-12-28):**
+- **Release atual (`v1.5.2`, 2026-12-28):**
+  - **Commit:** `4dc3ac1` (`4dc3ac1bc96a59bbfd64440c99fa3cca8dfb36dd`) | **Git Tag:** `v1.5.2`
+  - **Dual-Tag GHCR (`linux/amd64`):**
+    - `ghcr.io/alexbuzatto/momentodasorte:latest` -> `sha256:3431ab4869ab13d49addff525351b006194e925430a65d09e42e13200d7367db`
+    - `ghcr.io/alexbuzatto/momentodasorte:v1.5.2` -> `sha256:3431ab4869ab13d49addff525351b006194e925430a65d09e42e13200d7367db`
+  - **Smoke test container (2026-12-28):** `mds_verify_v152` na porta `18022` (`AUTO_SYNC=0`) — `GET /health` (`200`, `ok`, `X-App-Version: 1.5.2`), `GET /` (`200`, contendo `v1.5.2`) e logs Gunicorn limpos sem erros (removido após validação).
+- **Release anterior (`v1.5.1`, 2026-12-28):**
   - **Commit:** `ec2d7d3` (`ec2d7d31e04837394b549a5b7ef6a7a40b7ea1e2`) | **Git Tag:** `v1.5.1`
   - **Dual-Tag GHCR (`linux/amd64`):**
     - `ghcr.io/alexbuzatto/momentodasorte:latest` -> `sha256:b29b7dae78529ab0a13b1e5516c2e1e24c972388e7da6470dece13a76c1be165`
