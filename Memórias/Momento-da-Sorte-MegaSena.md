@@ -6,7 +6,7 @@ tags:
   - saas
   - flask
   - docker
-data: 2026-12-27
+data: 2026-12-28
 origem: Antigravity
 ---
 
@@ -104,9 +104,19 @@ origem: Antigravity
 - **Release Patch `v1.4.1` — Correção de Erro 500 Intermitente & Resiliência do Pool PostgreSQL (`VERSION`, `Dockerfile`, `app.py`, `auth_utils.py`, `sync_service.py`, `volante_templates.py`, commit `23e733f`, tag `v1.4.1`):**
   - **Causa raiz:** (1) Gunicorn rodava com `--preload`, compartilhando sockets `psycopg2` e a thread `caixa-auto-sync` entre processo pai e worker após `fork()` (causando desconexões/corrupção de protocolo); (2) SQLAlchemy sem `pool_pre_ping`, `pool_recycle` ou TCP keepalives permitia reuso de conexões PostgreSQL encerradas por ociosidade/rede; (3) exceções em queries defensivas (`sync_service`, `volante_templates`, `auth_utils`) podiam deixar a sessão em estado `PendingRollbackError` contaminando requisições subsequentes.
   - **Correções aplicadas:** removido `--preload` no `Dockerfile` e adicionados `--timeout 120 --graceful-timeout 30 --keep-alive 5`; criado `build_engine_options(db_uri)` em `app.py` (`pool_pre_ping=True` sempre; para PostgreSQL: `pool_recycle=240`, `pool_size=10`, `max_overflow=10`, `pool_timeout=30`, TCP `keepalives=1/30/10/5`, preservando `StaticPool` em SQLite `:memory:`); limpeza pós-bootstrap (`db.session.remove()` + `db.engine.dispose()` fora de `:memory:`); `@app.teardown_request` com rollback em exceção e `@app.errorhandler(500)` com rollback, log, JSON em `/api/*` e página HTML limpa com botão `"Recarregar página"` em rotas browser; retry único com rollback + dispose em `auth_utils.current_user()` para `OperationalError`/`InterfaceError`/`PendingRollbackError` e proteção de `check_plan_expiration()`; `_safe_rollback()` e `finally: db.session.remove()` em `sync_service.py` e `_safe_rollback()` em `volante_templates.py`.
+- **Release Oficial `v1.5.0` — Central "Guia / Como Jogar", Assistente Tira-Dúvidas Flutuante, Wizard 3 Cliques & Botões `?` Contextuais (`VERSION`, `guia_kb.py`, `routes_saas.py`, `templates/base.html`, `templates/guia.html`, `templates/dashboard.html`, `static/help_assistant.js`, `static/app.js`, `static/style.css`, commit `4d6947e`, tag `v1.5.0`):**
+  - **Knowledge Base & APIs Read-Only (`guia_kb.py`, `routes_saas.py`):** base educacional em PT-BR estatisticamente honesta cobrindo as **6 modalidades** (com preços ao vivo do DB via `sync_service.get_valor_aposta` e probabilidades hipergeométricas exatas), **13 estratégias**, **12 técnicas avançadas** (`fechamento`, `fechamento_estrategias`, `anti_rateio`, `diversificar`, `fixas`, `entropia`, `genetica`, `backtest`, `auditoria`, `bolao`, `conferidor`, `impressao`), **20 FAQs** do mundo real, busca sem acentos (`GET /api/guia/buscar`), chips contextuais por modalidade (`GET /api/guia/contexto`) e **Wizard 3 Cliques** (`GET /api/guia/wizard`, 54 combinações `6 modalidades × 3 faixas × 3 objetivos`, respeitando limites oficiais e nunca sugerindo fechamento para Lotomania/Timemania).
+  - **Central Pública `/guia` (`templates/guia.html`, `templates/base.html`):** acessível para visitantes (`Como Jogar` na navbar), usuários logados (`Guia`) e Super Admin, com hero, busca instantânea, 4 abas (`Por Modalidade`, `13 Estratégias`, `Técnicas Avançadas`, `FAQ`), receitas prontas com links 1-clique `preset_*` e banner de transparência estatística.
+  - **Assistente Flutuante & Ajuda Contextual (`static/help_assistant.js`, `templates/dashboard.html`, `static/app.js`, `static/style.css`):** botão flutuante `💬 Dúvidas?` (`#mds-help-fab`, oculto em `@media print` e páginas de impressão) com drawer responsivo (`Tirar Dúvidas` + `Wizard 3 Cliques`), 8 botões `?` contextuais `.help-q-btn[data-help-topic]` no Dashboard e auto-apply 1-clique `window.applyMdsPreset(preset)` + parser de 11 parâmetros `preset_*` na URL respeitando entitlements/degustação.
 
 ## Publicação Docker (GHCR) e Política Permanente de Release SemVer
-- **Release atual (`v1.4.1`, 2026-12-27):**
+- **Release atual (`v1.5.0`, 2026-12-28):**
+  - **Commit:** `4d6947e` (`4d6947e388f3b4a79f0b118f4cdb00bed3cdd39c`) | **Git Tag:** `v1.5.0`
+  - **Dual-Tag GHCR (`linux/amd64`):**
+    - `ghcr.io/alexbuzatto/momentodasorte:latest` -> `sha256:1e8324bd0e39e325d06f14f382832924a797bc26a6ab5726dd378888d1e0d111`
+    - `ghcr.io/alexbuzatto/momentodasorte:v1.5.0` -> `sha256:1e8324bd0e39e325d06f14f382832924a797bc26a6ab5726dd378888d1e0d111`
+  - **Smoke test container (2026-12-28):** `mds_verify_v150` na porta `18020` (`AUTO_SYNC=0`) — `GET /health` (`200`, `ok`, `X-App-Version: 1.5.0`), `GET /guia` (`200`), `GET /api/guia/wizard?modalidade=megasena&faixa=5-10&objetivo=concentrar` (`200`, `R$ 60,00`, `fechamento`) e logs Gunicorn limpos sem erros (removido após validação).
+- **Release anterior (`v1.4.1`, 2026-12-27):**
   - **Commit:** `23e733f` (`23e733f438998c4437a17093d07a5e1012b85d74`) | **Git Tag:** `v1.4.1`
   - **Dual-Tag GHCR (`linux/amd64`):**
     - `ghcr.io/alexbuzatto/momentodasorte:latest` -> `sha256:50ab89456088d0a8b26fae7df87da62ff791fd6ca0c48a7a3b9aa8d3e42a3daa`
