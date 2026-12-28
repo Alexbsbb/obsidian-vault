@@ -27,7 +27,9 @@ Sistema quantitativo multi-fator em Python localizado em `e:\analsiegrafica\auto
 - `bayesian_filter.py` — Posterior log-space com guardrail multi-fator (sinal isolado < 80%, ≥2 camadas para BUY/SELL/CALL/PUT >85%, ≥3 para STRONG >95%) e detector de contradição (`ANÁLISE_QUEBRADA`).
 - `signal_generator.py` — Integração das 6 camadas + filtro Bayesiano para B3 e OB (cálculo de `binary_action`, `expiry_label` e `estimated_ev`).
 - `backtester.py` — Backtest em **mão fixa (sem Martingale)** para ações e OB (`ITM`/`OTM`/`ATM`, WR líquido, Breakeven `1/(1+b)`, EV, ROI, Max Losing Streak), auto-calibração cronológica 60/40 (`calibrated_weights.json`) e exportação Markdown/CSV.
-- `alert_engine.py` — Gating estrito (`STRONG_BUY`/`STRONG_CALL`, `STRONG_SELL`/`STRONG_PUT`, `ANÁLISE_QUEBRADA`), formatação diferenciada B3 vs OB, `TelegramAlertBot` (`/analisar`, `/binaria`, `/ob`, `/status`, `/backtest`) com modo dry-run seguro, e painel Flask dark mode (`/`, `/api/health`, `/api/signals`, `/api/analyze/<ticker>`).
+- `alert_engine.py` — Gating estrito (`STRONG_BUY`/`STRONG_CALL`, `STRONG_SELL`/`STRONG_PUT`, `ANÁLISE_QUEBRADA`), formatação diferenciada B3 vs OB, `TelegramAlertBot` (`/analisar`, `/binaria`, `/ob`, `/script`, `/status`, `/backtest`) com modo dry-run seguro, e painel Flask dark mode (`/`, `/api/health`, `/api/signals`, `/api/analyze/<ticker>`, `/api/brokers`, `/api/generate-script`, `/api/download-script`).
+- `script_generator.py` — Diagnóstico causal de regime, torneio walk-forward (60/40) e compilador de scripts por corretora (`Quadcode .lua`, `Pine Script v5 .pine`, `MQL4 .mq4`, `MQL5 .mq5`).
+- `worker_loop.py` / `Dockerfile` / `docker-stack.yml` / `DEPLOY-SWARM.md` — Stack Docker Swarm padrão `srv-app4` (`rede_riquet3`, `letsencryptresolver`, volume externo `bussola_data`).
 - `main.py` — CLI unificada (`--mode`, `--analyze`, `--multi-tf`, `--interval`, `--expiry`, `--payout`, `--days`, `--backtest`, `--calibrate`, `--cron-run`, `--bot`, `--web --port`).
 
 ## Decisões Técnicas Chave
