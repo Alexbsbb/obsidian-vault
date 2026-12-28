@@ -181,3 +181,11 @@ origem: Antigravity
      `docker push --platform linux/amd64 ghcr.io/alexbuzatto/momentodasorte:vX.Y.Z`
   6. Registrar commit, tag e digests nesta nota do cofre.
 - **Repositório GitHub (privado):** `https://github.com/alexbuzatto/momentodasorte` (branch `main`, commit local `6e4c3a0`, tag `v1.2.0`). O `git push origin main` com as credenciais locais retorna `Repository not found` porque o token local (`gh`/Argus fine-grained) não enxerga este repo privado; push requer PAT com acesso ao repositório.
+
+## Release v1.5.3 — Cores oficiais Caixa nas bolas 3D (2026-12-28)
+- tags: [release, momento-da-sorte] | origem: Antigravity
+- Commit: 85ce9ef · tag git v1.5.3
+- GHCR digest (latest = v1.5.3): sha256:4bd19d95bfdb7bb677e63a947bfc9ad2221b9baadcd8db0a956c160830fd0b3d
+- Paletas [data-mod] das 6 modalidades (Mega verde, Lotofácil roxo, Quina azul, Lotomania laranja, Dupla vermelha, Timemania amarelo #ffd000 + texto #064e3b); .ball.mini herda; .ball.fixa com anel dourado; skeleton neutro.
+- app.js: body.dataset.mod no boot e em selecionarModalidade; data-mod em .hist-card; meus_jogos.js: data-mod em .mj-card.
+- Verificado: /health 200 X-App-Version 1.5.3, smoke container OK.
