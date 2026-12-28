@@ -738,3 +738,27 @@ origem: Antigravity
 - `ghcr.io/alexbuzatto/zapsender-api:v3.8.64` (+ `:latest`) — `sha256:4dae4627cbed8bb7b3c781880b4f254f3282c5581ebfce96a2390b5154db8782`
 - `ghcr.io/alexbuzatto/zapsender-web:v3.8.64` (+ `:latest`) — `sha256:85e7adcfd2335fca43008d21cc54eb934aa348d88766994155f49afd4230e2ca`
 - `portainer-stack-riquest.yml` (local) já apontado para `:v3.8.64`.
+
+
+
+---
+
+## 2026-12-28 — Paginação na Esteira de Produção & Fila do Vulcano (`ZapSender v3.8.65`)
+
+- **origem:** Antigravity
+- **tags:** `[zapsender, vulcano, web, ui, paginacao, release]`
+- **commit:** `b18792a` (tag `v3.8.65`, push em `origin/main` + GHCR)
+
+### Alteração implementada
+- **[VulcanoTaskListClean.tsx](file:///e:/ZapSender/apps/web/src/components/video-clipping/VulcanoTaskListClean.tsx):**
+  - Adicionada paginação client-side na aba **2. Produção & Fila**, eliminando a rolagem vertical infinita.
+  - Estado de `currentPage` (padrão `1`) e `pageSize` (padrão `10`, opções `10 / 20 / 50`), com helper `buildPageNumbers` compacto com reticências (`…`).
+  - Reset automático para a página `1` ao alterar `statusFilter`, `demandFilter`, `platformFilter`, `searchQuery` ou `pageSize`, e clamp se a lista encolher.
+  - Seleção em lote (`Selecionar visíveis`) passou a atuar apenas sobre os itens selecionáveis da página atual (`paginatedTasks`).
+  - Barra de paginação abaixo da lista com contador (`Mostrando X–Y de Z vídeo(s)`), seletor por página e botões Primeira / Anterior / Páginas / Próxima / Última com rolagem suave até o topo da lista (`listTopRef`).
+
+### Verificação & Imagens GHCR
+- `WEB_TSC=0`, `API_TSC=0`.
+- `ghcr.io/alexbuzatto/zapsender-web:v3.8.65` (+ `:latest`) — `sha256:5decacd231b4d63db77365df0e96283a4ba3fd55280626fdb4b22230ca54791a`
+- `ghcr.io/alexbuzatto/zapsender-api:v3.8.65` (+ `:latest`) — `sha256:e7f837050ef301cc61764e962bc2cc1622d581caba222693439b53788812d0f2`
+- `portainer-stack-riquest.yml` (local) já apontado para `:v3.8.65`.
