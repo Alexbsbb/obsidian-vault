@@ -665,3 +665,30 @@ origem: Antigravity
 - `ghcr.io/alexbuzatto/zapsender-api:v3.8.60` (+ `:latest`) — `sha256:9545c018db43c73e4fcde40d810fda0ccc4016921d5da0aa095878c1df4c4c84`
 - `ghcr.io/alexbuzatto/zapsender-web:v3.8.60` (+ `:latest`) — `sha256:dd1914aa3a4261333f25e544e50bb0fb781d324712478f86c9aecafc23f27832`
 - `portainer-stack-riquest.yml` (local) já apontado para `:v3.8.60`.
+
+
+---
+
+## 2026-12-28 — Confiabilidade e Status do 1º Comentário Oficial do YouTube (`ZapSender v3.8.62`)
+
+- **origem:** Antigravity
+- **tags:** `[zapsender, youtube, primeiro-comentario, oauth, retry, release]`
+- **commit:** `b6d57fa` (tag `v3.8.62`, push em `origin/main` + GHCR)
+- **nota:** `v3.8.61` já havia sido criada pelo commit paralelo `9c7c050` (*Vulcano Mascote especialista completo e criação de demandas*).
+
+### Melhorias implementadas (100% oficiais — próprio canal no próprio vídeo)
+1. **`omnichannelService.ts` (`postYouTubeTopLevelComment`):**
+   - Espera inicial de `5s` pós-upload antes da 1ª tentativa (dá tempo para o YouTube indexar o vídeo recém-enviado).
+   - Retry automático em erros transitórios (`404 videoNotFound`, `429`, `5xx`, processamento/rede) com backoff de `10s` e `20s`.
+   - Falha rápida (sem retry) com diagnóstico explícito para escopo OAuth insuficiente (`youtube.force-ssl`) e comentários desativados.
+   - Persistência de `pinnedCommentText` (junto de `pinnedCommentPosted` / `pinnedCommentError`) em `publishPost` e `executeScheduledPost`.
+2. **`VulcanoDemandService.ts` & `VulcanoAutonomousAgentService.ts`:**
+   - Campos `pinnedCommentPosted`, `pinnedCommentText` e `pinnedCommentError` propagados em `publishedHistory`, `distributeAcrossActiveNetworks` e `getConsolidatedQueueTasks` (tanto do banco quanto do histórico).
+3. **`VulcanoTaskListClean.tsx`:**
+   - Badge **`1º comentário`** (ciano, tooltip com o texto) ou **`1º comentário falhou`** (âmbar, tooltip com o motivo real/aviso OAuth) nos cards da aba `Concluídas`.
+
+### Verificação & Imagens GHCR
+- Vitest `6/6` suítes (`51/51` testes, incluindo 3 novos testes em [vulcanoSubscriberGrowth.test.ts](file:///e:/ZapSender/apps/api/src/services/ai/__tests__/vulcanoSubscriberGrowth.test.ts)), `API_TSC=0`, `WEB_TSC=0`.
+- `ghcr.io/alexbuzatto/zapsender-api:v3.8.62` (+ `:latest`) — `sha256:779bc317cb00a7ce3b8e43d6d6420d7d28782b761c61fa28f8f67c29599e66a6`
+- `ghcr.io/alexbuzatto/zapsender-web:v3.8.62` (+ `:latest`) — `sha256:5c66ad1f8511c1102e7b6137f8a70b0603dfb44773c4bc5b6ef30b5b227cf5b9`
+- `portainer-stack-riquest.yml` (local) já apontado para `:v3.8.62`.
