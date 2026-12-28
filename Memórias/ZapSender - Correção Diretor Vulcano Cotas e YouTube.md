@@ -762,3 +762,35 @@ origem: Antigravity
 - `ghcr.io/alexbuzatto/zapsender-web:v3.8.65` (+ `:latest`) — `sha256:5decacd231b4d63db77365df0e96283a4ba3fd55280626fdb4b22230ca54791a`
 - `ghcr.io/alexbuzatto/zapsender-api:v3.8.65` (+ `:latest`) — `sha256:e7f837050ef301cc61764e962bc2cc1622d581caba222693439b53788812d0f2`
 - `portainer-stack-riquest.yml` (local) já apontado para `:v3.8.65`.
+
+
+
+---
+
+## 2026-12-28 — Previsão Determinística por Cota de Canal & Aba Agendados Limpa (`ZapSender v3.8.66`)
+
+- **origem:** Antigravity
+- **tags:** `[zapsender, vulcano, fila, agendados, previsao, cota, ui, release]`
+- **commit:** `78c5cc7` (tag `v3.8.66`, push em `origin/main` + GHCR)
+
+### Por que esta opção (Opção 2 aprimorada)
+- Manter `Na Fila` como estoque dinâmico ordenado por score viral (deixando o melhor corte sempre subir à frente quando abrir cota) e exibir **Agendados** apenas quando houver agendamentos reais no banco evita travar precocemente a grade, mantendo o controle de horários previsível e honesto.
+
+### Alterações implementadas
+1. **[VulcanoAutonomousAgentService.ts](file:///e:/ZapSender/apps/api/src/services/ai/VulcanoAutonomousAgentService.ts):**
+   - Novos helpers `getTomorrowStartSaoPaulo(ref)` (`00:00 BRT` = `03:00 UTC` do dia seguinte) e `getDeterministicPeakForecastTime(...)` (remove jitter aleatório de `0..14 min` na previsão para que o horário não fique pulando a cada polling).
+   - Ambos os cálculos (`plannedPublishFor` / `plannedScheduleLabel` dos cards em `Na Fila` e `upcomingSchedule`) agora verificam se **todos os canais vinculados já esgotaram a cota diária hoje** (`channelExhaustedToday`), projetando corretamente para **amanhã** com nota explícita (`Cota do canal encerrada hoje • amanhã` / `cota canal amanhã`).
+   - `VulcanoDemandService.ts` não foi alterado (preservando modificações paralelas existentes no working tree).
+2. **[VulcanoTaskListClean.tsx](file:///e:/ZapSender/apps/web/src/components/video-clipping/VulcanoTaskListClean.tsx):**
+   - Aba **`Agendados`** agora só aparece quando `counts.SCHEDULED > 0 || statusFilter === 'SCHEDULED'` (mesmo padrão da aba `Falhas`).
+   - Novo botão **`Agenda`** na barra de ações rápidas (ao lado de `Limpar Fracos` / `Atualizar`) para abrir/fechar sob demanda o painel **Agenda Prevista das Próximas Postagens (Horário de Brasília)** com nota explicando que agendamentos confirmados aparecem na aba `Agendados`.
+   - Tooltip do selo `Previsto • ...` em `Na Fila` agora deixa claro que é uma estimativa não definitiva e indica o botão `Agendar` para cravar data/hora real.
+3. **[vulcanoQueueForecastAndSchedule.test.ts](file:///e:/ZapSender/apps/api/src/services/ai/__tests__/vulcanoQueueForecastAndSchedule.test.ts):**
+   - Novos testes unitários cobrindo virada de dia BRT (`00:00 BRT`), determinismo de minutos `:00` e projeção para amanhã sem jitter quando o canal vinculado está com cota esgotada (`10/5`).
+
+### Verificação & Imagens GHCR
+- Vitest: `4/4` suítes (`27/27` testes — `vulcanoQueueForecastAndSchedule`, `vulcanoQueueAndSync`, `vulcanoMultiChannelPublisher`, `vulcanoDemandChannelQuotas`).
+- TypeScript: `API_TSC=0`, `WEB_TSC=0`.
+- `ghcr.io/alexbuzatto/zapsender-web:v3.8.66` (+ `:latest`) — `sha256:d86dd73c335a39660ae9fc80e869dc0225e280eb5bb763a483c75b6da2e83d5a`
+- `ghcr.io/alexbuzatto/zapsender-api:v3.8.66` (+ `:latest`) — `sha256:93f1b36fc9a805307a0103c52c3f4b038f17b7274e51191c0f292c1a8073eaca`
+- `portainer-stack-riquest.yml` (local) já apontado para `:v3.8.66`.
