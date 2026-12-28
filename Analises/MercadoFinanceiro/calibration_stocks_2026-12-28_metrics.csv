@@ -1,0 +1,2 @@
+mode,date,generated_at,total_trades,wins,losses,win_rate,profit_factor,max_drawdown_pct,avg_win_pct,avg_loss_pct,total_return_pct,max_losing_streak
+stocks,2026-12-28,2026-12-28T20:32:55.228862+00:00,187,83,104,44.39,0.819,11.21,0.4594,-0.4477,-8.53,6
