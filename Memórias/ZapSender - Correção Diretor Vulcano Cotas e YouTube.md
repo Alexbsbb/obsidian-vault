@@ -639,3 +639,29 @@ origem: Antigravity
 - `ghcr.io/alexbuzatto/zapsender-api:v3.8.59` (+ `:latest`) — `sha256:808fa6593ce76545b6e435bfc9aa35a618d9a396bfdd1c6d3d617863a160ca54`
 - `ghcr.io/alexbuzatto/zapsender-web:v3.8.59` (+ `:latest`) — `sha256:ada97798b135ba83499e60e0bc8557595b02ed081b8e303bdf7f424ae59574ce`
 - `portainer-stack-riquest.yml` (local) já apontado para `:v3.8.59`.
+
+
+---
+
+## 2026-12-28 — Blindagem Anti-404 de Mídia SupoClip & Sync Pós-Agendamento (`ZapSender v3.8.60`)
+
+- **origem:** Antigravity
+- **tags:** `[zapsender, vulcano, supoclip, 404, agendamentos, faxineiro, release]`
+- **commit:** `de02431` (tag `v3.8.60`, push em `origin/main` + GHCR)
+
+### 9 pontos de falha mapeados e corrigidos
+1. **`runAutonomousCycle` (`existingTasks`):** agora consulta `getProtectedScheduledMediaRefs({ includePendingQueueForActiveDemands: true })` e `VulcanoFailedQueueService.isHoldingMediaFor()` antes de chamar `deleteTask` ou marcar o vídeo como esgotado.
+2. **`TOP_HIGHLIGHTS` apagando tarefa pai cedo demais:** `distributeAcrossActiveNetworks` agora passa `singleBestExhausted: sliceMode === 'SINGLE_BEST'` (em vez de `!== 'SEQUENTIAL_SERIES'`), preservando os demais cortes `AWAITING_APPROVAL` da mesma tarefa.
+3. **`getProtectedScheduledMediaRefs()` ampliado:** agora também protege `pipelineHistory` em `SCHEDULED`, tarefas em voo (`activeInFlightTaskIds` + `liveState.taskId`) e, quando solicitado, itens `AWAITING_APPROVAL` de demandas ativas (sem proteger demandas `PAUSED`/`COMPLETED`).
+4. **`purgeFailedVideoEverywhere()`:** preserva irmãos `SCHEDULED`/`PUBLISHED`/`AWAITING_APPROVAL` da mesma tarefa; quando há irmão protegido, apaga apenas o `clipId` específico com `{ skipAutoDeleteTask: true }`.
+5. **Expurgo `evictedForDiskLimit` (2 pontos):** checa `getProtectedScheduledMediaRefs` antes de chamar `deleteClip` e respeita `skipAutoDeleteTask` quando a tarefa pai ainda está protegida.
+6. **`syncCompletedClipsFromSupoClip()` com clipe em `Falhas`:** agora contabiliza `hasProtectedClipInTask` e `validUnpublishedInTask++`, impedindo exclusão da tarefa pai.
+7. **`cancelStaleTasks()` blindado:** novo parâmetro `protectedTaskIds?: Set<string>` impede cancelar/deletar tarefas protegidas (mesmo antigas/em erro).
+8. **Sincronização pós-disparo/falha de agendamentos (`handleScheduledPostFinalOutcome`):** conectado em `omnichannelService.ts` (`executeScheduledPost`) e `omnichannelScheduleWorker.ts` (`catch` definitivo) — atualiza `SCHEDULED` → `PUBLISHED` no sucesso (acionando faxina protegida) e remove fantasma `SCHEDULED` + desperta scheduler na falha definitiva.
+9. **`syncCompletedClipsFromSupoClip()` em erro `502`/timeout:** `.catch(() => [])` trocado por `.catch(() => null)` para nunca confundir erro transitório de rede com "0 clipes" e apagar a tarefa.
+
+### Verificação & Imagens GHCR
+- Vitest `12/12` suítes (`96/96` testes, incluindo novo [vulcanoMediaProtection404.test.ts](file:///e:/ZapSender/apps/api/src/services/ai/__tests__/vulcanoMediaProtection404.test.ts) e `omnichannelScheduleRecovery.test.ts`), `API_TSC=0`, `WEB_TSC=0`.
+- `ghcr.io/alexbuzatto/zapsender-api:v3.8.60` (+ `:latest`) — `sha256:9545c018db43c73e4fcde40d810fda0ccc4016921d5da0aa095878c1df4c4c84`
+- `ghcr.io/alexbuzatto/zapsender-web:v3.8.60` (+ `:latest`) — `sha256:dd1914aa3a4261333f25e544e50bb0fb781d324712478f86c9aecafc23f27832`
+- `portainer-stack-riquest.yml` (local) já apontado para `:v3.8.60`.
