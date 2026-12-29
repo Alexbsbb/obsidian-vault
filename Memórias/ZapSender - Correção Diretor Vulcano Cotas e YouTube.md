@@ -794,3 +794,28 @@ origem: Antigravity
 - `ghcr.io/alexbuzatto/zapsender-web:v3.8.66` (+ `:latest`) — `sha256:d86dd73c335a39660ae9fc80e869dc0225e280eb5bb763a483c75b6da2e83d5a`
 - `ghcr.io/alexbuzatto/zapsender-api:v3.8.66` (+ `:latest`) — `sha256:93f1b36fc9a805307a0103c52c3f4b038f17b7274e51191c0f292c1a8073eaca`
 - `portainer-stack-riquest.yml` (local) já apontado para `:v3.8.66`.
+
+
+
+---
+
+## 2026-12-29 — Diagnóstico Real de Limite 24h do YouTube & Poda de Duplicados na Aba Falhas (`ZapSender v3.8.67`)
+
+- **origem:** Antigravity
+- **tags:** `[zapsender, vulcano, falhas, youtube, upload-limit, duplicados, release]`
+- **commit:** `cafea68` (tag `v3.8.67`, push em `origin/main` + GHCR)
+
+### Correções implementadas
+1. **[VulcanoFailedQueueService.ts](file:///e:/ZapSender/apps/api/src/services/ai/VulcanoFailedQueueService.ts):**
+   - `classifyFailureKind`: passou a classificar mensagens de anti-duplicação (`detectados como duplicados`, `já foram publicados`, `nenhum vídeo repetido será enviado`, `corte duplicado`, `vídeo duplicado`) como **`BLOCKED_PERMANENT`** (não entram mais na aba `4. Falhas` e cards legados já salvos são podados automaticamente no load).
+   - `buildFailureDiagnosis` + `classifyFailureKind`: adicionados códigos **`YOUTUBE_UPLOAD_LIMIT_EXCEEDED`** (`exceeded the number of videos they may upload` / `uploadLimitExceeded`) e **`YOUTUBE_QUOTA_EXCEEDED`** (`quotaExceeded`), classificados como **`CREDENTIAL_OR_CONFIG`** (sem auto-retry prematuro, `maxAutoRetries: 0`), com diagnóstico claro explicando que **não é erro de OAuth/conexão** e preservando o MP4 para retry manual após a janela móvel de 24h do YouTube liberar.
+   - `withDiagnosis`: passa a reclassificar automaticamente cards `PUBLISH_ERROR` / `TRANSIENT` legados ao carregar ou listar, preservando `mediaCleaned: false`.
+2. **[vulcanoAutoHealAndPurge.test.ts](file:///e:/ZapSender/apps/api/src/services/ai/__tests__/vulcanoAutoHealAndPurge.test.ts):**
+   - Adicionados 2 testes cobrindo poda/bloqueio de duplicados e diagnóstico/reclassificação automática do limite móvel de 24h do YouTube.
+
+### Verificação & Imagens GHCR
+- Vitest: `3/3` suítes (`24/24` testes — `vulcanoAutoHealAndPurge`, `vulcanoMediaProtection404`, `vulcanoQueueAndSync`).
+- TypeScript: `API_TSC=0`, `WEB_TSC=0`.
+- `ghcr.io/alexbuzatto/zapsender-api:v3.8.67` (+ `:latest`) — `sha256:50fd7779515c024e6db980f30cf5711157ba4cda61eaea35e41e9e5c4adcbb42`
+- `ghcr.io/alexbuzatto/zapsender-web:v3.8.67` (+ `:latest`) — `sha256:f21cdf9148cb99e2b0b7a4fc2cc0306c2c60964b806054c4c8b72657c8e57ea8`
+- `portainer-stack-riquest.yml` (local) já apontado para `:v3.8.67`.
