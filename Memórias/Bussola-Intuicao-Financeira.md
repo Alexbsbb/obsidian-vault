@@ -43,3 +43,9 @@ Sistema quantitativo multi-fator em Python localizado em `e:\analsiegrafica\auto
 - Projeto local: `e:\analsiegrafica\automated-analysis\README.md`
 - Relatórios no cofre: `E:\CofreObsidian\Analises\MercadoFinanceiro\`
 - Índice de Memórias: [[00 - Índice Memórias]]
+
+## Deploy Produção & Autenticação (2026-12-29)
+- **Domínio:** `https://bif.riquest.com.br` (`srv-app4`, Portainer `painel3.riquest.com.br`, Traefik v3.5.3, `rede_riquet3`, `letsencryptresolver`).
+- **Imagem GHCR:** `ghcr.io/alexbuzatto/bussola-financeira:latest` (`sha256:b4f2d3a7cbf2ab4a9de1f7b36d8bbfa424efced6dee82f015d8caf216dfb4756`).
+- **Banco de Usuários & SuperAdmin:** `auth_db.py` (`BUSSOLA_DATA_DIR/bussola_users.sqlite`, modo WAL) + `auth_ui.py` (`/login`, `/register` com fila de aprovação, `/admin` exclusivo SuperAdmin com planos `free`/`pro`/`vip`, validade, bloqueio e reset de senha).
+- **Volume compartilhado:** `bussola_data` (`/app/data`).
