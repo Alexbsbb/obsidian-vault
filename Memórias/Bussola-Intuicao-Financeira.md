@@ -46,8 +46,8 @@ Sistema quantitativo multi-fator em Python localizado em `e:\analsiegrafica\auto
 
 ## Deploy Produção & Autenticação (2026-12-29)
 - **Domínio:** `https://bif.riquest.com.br` (`srv-app4`, Portainer `painel3.riquest.com.br`, Traefik v3.5.3, `rede_riquet3`, `letsencryptresolver`).
-- **Imagem GHCR:** `ghcr.io/alexbuzatto/bussola-financeira:latest` (`sha256:bc37ddfe5bb29ced34e7795e37c3f87d67952f2b6819b131937f77feb72d8a00`).
-- **Banco de Usuários & SuperAdmin:** `auth_db.py` (`BUSSOLA_DATA_DIR/bussola_users.sqlite`, modo WAL) + `auth_ui.py` (`/login`, `/register` com fila de aprovação, `/admin` exclusivo SuperAdmin com planos `free`/`pro`/`vip`, validade, bloqueio e reset de senha).
+- **Imagem GHCR:** `ghcr.io/alexbuzatto/bussola-financeira:latest` (`sha256:c43a1d80c03456994542da02f0e2cfbbd89396f971d003c4ebeef0d83ffc855f`).
+- **Banco de Usuários & SuperAdmin:** `auth_db.py` (`BUSSOLA_DATA_DIR/bussola_users.sqlite`, modo WAL) + `auth_ui.py` (`/login`, `/register` com fila de aprovação ativa por padrão, `/account/password` + `POST /api/account/password` para todos os usuários alterarem a própria senha, `/admin` exclusivo SuperAdmin `alexbsbb2@gmail.com` com planos `free`/`pro`/`vip`, validade, bloqueio e modal `#pass-modal` de alteração de senha).
 - **Volume compartilhado:** `bussola_data` (`/app/data`, criado automaticamente pela stack com `driver: local`).
 - **Estratégias Quânticas & Alertas Permanentes (2026-12-29):** `quantum_strategies.py` adicionou `elastic_quant` (Connors RSI + ρ₁ + VR → 60.9% OOS agregado), `chameleon_hurst` (VR switcher → 59.3% OOS) e `markov_wilson` (Markov 3ª ordem + Wilson LB → 61.2% OOS BTC 1m). Corrigido o desaparecimento de sinais no gráfico (`signal_ledger_interval` estável, gravação unificada dos sinais da estratégia ativa, `get_resolved_projection_markers` e placar permanente `#c-sig-score`).
 - **Projeção Seletiva/Parametrizável (2026-12-29):** `immutable_ledger.py` + `alert_engine.py` suportam modos `sniper` (padrão na UI: cooldown 5v / ≥62%), `ultra` (10v / ≥65%), `moderate` (3v / ≥58%), `continuous` e `custom` (`localStorage`), com estados `ANALYZING_COOLDOWN`, `WAITING_SETUP` e `LOCKED`.
