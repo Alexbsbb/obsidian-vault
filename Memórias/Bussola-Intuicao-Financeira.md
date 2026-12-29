@@ -48,4 +48,5 @@ Sistema quantitativo multi-fator em Python localizado em `e:\analsiegrafica\auto
 - **Domínio:** `https://bif.riquest.com.br` (`srv-app4`, Portainer `painel3.riquest.com.br`, Traefik v3.5.3, `rede_riquet3`, `letsencryptresolver`).
 - **Imagem GHCR:** `ghcr.io/alexbuzatto/bussola-financeira:latest` (`sha256:b4f2d3a7cbf2ab4a9de1f7b36d8bbfa424efced6dee82f015d8caf216dfb4756`).
 - **Banco de Usuários & SuperAdmin:** `auth_db.py` (`BUSSOLA_DATA_DIR/bussola_users.sqlite`, modo WAL) + `auth_ui.py` (`/login`, `/register` com fila de aprovação, `/admin` exclusivo SuperAdmin com planos `free`/`pro`/`vip`, validade, bloqueio e reset de senha).
-- **Volume compartilhado:** `bussola_data` (`/app/data`).
+- **Volume compartilhado:** `bussola_data` (`/app/data`, criado automaticamente pela stack com `driver: local`).
+- **Estratégias Quânticas & Alertas Permanentes (2026-12-29):** `quantum_strategies.py` adicionou `elastic_quant` (Connors RSI + ρ₁ + VR → 60.9% OOS agregado), `chameleon_hurst` (VR switcher → 59.3% OOS) e `markov_wilson` (Markov 3ª ordem + Wilson LB → 61.2% OOS BTC 1m). Corrigido o desaparecimento de sinais no gráfico (`signal_ledger_interval` estável, gravação unificada dos sinais da estratégia ativa, `get_resolved_projection_markers` e placar permanente `#c-sig-score`).
