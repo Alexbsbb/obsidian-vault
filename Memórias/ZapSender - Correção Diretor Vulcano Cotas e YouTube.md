@@ -959,3 +959,26 @@ origem: Antigravity
 - `ghcr.io/alexbuzatto/zapsender-web:v3.8.74` (+ `:latest`) — `sha256:701c9a5740515fa9bf9621cee3f5fb51d028d697162b41cca98ecc63ef1c7951`
 - `ghcr.io/alexbuzatto/zapsender-api:v3.8.74` (+ `:latest`) — `sha256:19484cd356de2d5d44aefb16e22a3bc0ad7ce9bf7b426b59c8c588552e7a7a8a`
 - `portainer-stack-riquest.yml` (local) atualizado para `:v3.8.74`.
+
+---
+
+## 2026-12-30 — Seletor Triplo no Escritório 3D: `3D Executivo` + `3D Cyber Arena` + `Diorama 2.5D` (`ZapSender v3.8.75`)
+
+- **origem:** Antigravity
+- **tags:** `[zapsender, vulcano, office-3d, cyber-arena, chibi-robots, multi-view, release]`
+- **commit:** `0cdd855` (tag `v3.8.75`, push em `origin/main` + GHCR)
+
+### O que foi entregue
+- **[VulcanoIsometricOffice.tsx](file:///e:/ZapSender/apps/web/src/components/video-clipping/VulcanoIsometricOffice.tsx):** seletor triplo no cabeçalho com persistência em `localStorage` (`vulcano_office_render_engine`):
+  1. **`3D Executivo`** (`WEBGL_3D` — diagrama escalonado com salas de vidro, robôs Chibi e telas vivas)
+  2. **`3D Cyber Arena`** (`WEBGL_ARENA` — versão `v3.8.72` aberta com androides escuros articulados, mesa holográfica central giratória e telão panorâmico)
+  3. **`Diorama 2.5D`** (`CLASSIC_2D` — arte isométrica estática)
+- **[ArenaRobotCharacter3D.tsx](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/ArenaRobotCharacter3D.tsx) & [ArenaEnvironment3D.tsx](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/ArenaEnvironment3D.tsx):** restaurada a Cyber Arena da `v3.8.72` como módulo dedicado, agora também atualizada com telas animadas em tempo real (`useArenaLiveScreens`: telão de comando norte, radar, ondas, timeline), monitores secundários nas mesas e suporte completo ao modo `Andar (WASD)` corrigido.
+- **[navGrid.ts](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/navGrid.ts), [crowdSim.ts](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/crowdSim.ts), [OfficeCameraControllers.tsx](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/OfficeCameraControllers.tsx) & [VulcanoLiveOffice3D.tsx](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/VulcanoLiveOffice3D.tsx):** `NavGrid` parametrizado (`minX`, `minZ`, `cellSize`), `createCyberArenaNavGrid()` + `isArenaFirstPersonWalkable()`, simulação em tempo real compartilhada para ambas as variantes (`EXECUTIVE_CHIBI` | `CYBER_ARENA`) e troca instantânea de câmera/iluminação/WASD.
+
+### Verificação & Imagens GHCR
+- `WEB_TSC=0`, `API_TSC=0`, `WEB_BUILD=0` (Next.js 16.3.3 Turbopack, `39/39` páginas).
+- `WORKTREE_CLEANED=OK`.
+- `ghcr.io/alexbuzatto/zapsender-web:v3.8.75` (+ `:latest`) — `sha256:158fbeb7d01ef5136c0941bd96a5fb2717a7338a45b87720de334327c32ca0b6`
+- `ghcr.io/alexbuzatto/zapsender-api:v3.8.75` (+ `:latest`) — `sha256:906d7e0c4ad79ba0b96d43f71f3f1e5c0dfdf3b46a0f61d65dd2591b432f77c9`
+- `portainer-stack-riquest.yml` (local) atualizado para `:v3.8.75`.
