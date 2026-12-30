@@ -819,3 +819,34 @@ origem: Antigravity
 - `ghcr.io/alexbuzatto/zapsender-api:v3.8.67` (+ `:latest`) — `sha256:50fd7779515c024e6db980f30cf5711157ba4cda61eaea35e41e9e5c4adcbb42`
 - `ghcr.io/alexbuzatto/zapsender-web:v3.8.67` (+ `:latest`) — `sha256:f21cdf9148cb99e2b0b7a4fc2cc0306c2c60964b806054c4c8b72657c8e57ea8`
 - `portainer-stack-riquest.yml` (local) já apontado para `:v3.8.67`.
+
+
+
+---
+
+## 2026-12-30 — Copy, Títulos, CTA Contextual & Hashtags Sem Fusão de Nomes (`ZapSender v3.8.70`)
+
+- **origem:** Antigravity
+- **tags:** `[zapsender, vulcano, copy, hashtags, cta, youtube, release]`
+- **commit:** `0ec5fd1` (tag `v3.8.70`, push em `origin/main` + GHCR)
+
+### Caso real corrigido
+- Publicação no YouTube Shorts saiu como `"ZICO ROBERTO WRIGHT: O dia em que o árbitro perdeu o controle 🔥 #Shorts"`, com o título repetido duas vezes na descrição, texto genérico `"Assista até o final!"`, CTA `"Gostou da jogada?"` em corte de podcast sobre arbitragem (`@Basticast`), e hashtag colada `#ZICOROBERTOWRIGHT`.
+
+### Correções implementadas
+1. **[VulcanoAutonomousAgentService.ts](file:///e:/ZapSender/apps/api/src/services/ai/VulcanoAutonomousAgentService.ts):**
+   - `extractDemandSubjectContext`: preservou `coreAnchorTokens` intactos, passou a extrair entidades contíguas (`subjectEntities`) com preservação de prefixos curtos (`ZÉ` → `Zé Roberto Wright`), formatação Title Case para ALL-CAPS (poupando siglas) e corte por `:`/`—`/` - ` (`Garrincha: O Magia do Povo` → `Garrincha`). Para `"Porque. ZICO NUNCA CITA ZÉ ROBERTO WRIGHT?"` agora gera `subjectEntities = ['Zico', 'Zé Roberto Wright']` e `primarySubject = 'Zico & Zé Roberto Wright'`.
+   - `buildPlatformCopyFallback`:
+     - Evita prefixos colados ou gigantes no título (`prefixSubject`).
+     - Deduplica a 1ª linha da descrição contra o título (`dedupeCaptionAgainstTitle`), impedindo repetição no `fullContent`.
+     - Substitui o fallback genérico `"Assista até o final!"` por trecho real da transcrição (`clipText`) ou frase contextual de conversa/podcast (ex.: `Trecho marcante da conversa no canal Basticast...`).
+     - Adapta CTA `"Gostou da jogada?"` → `"Curtiu essa história?"` em cortes de podcast/entrevista/arbitragem (regex Unicode-safe para `á`, `é` e nomes `*cast`), preservando intacto em cortes de gol/drible/lance.
+     - Gera hashtags individuais reais (`#Shorts #Zico #ZeRobertoWright #Futebol #Podcast`) e desfaz hashtags coladas vindas da IA (`sanitizeMergedHashtags`).
+2. **[vulcanoCopyAndSubjectFormatting.test.ts](file:///e:/ZapSender/apps/api/src/services/ai/__tests__/vulcanoCopyAndSubjectFormatting.test.ts):** 5 testes unitários cobrindo todos os cenários acima.
+
+### Verificação & Imagens GHCR
+- Vitest: `7/7` suítes (`74/74` testes — `vulcanoCopyAndSubjectFormatting`, `vulcanoCuratorAndCompliance`, `vulcanoDemandFidelityAndKeywordOptimizer`, `vulcanoFailureAndRotation`, `vulcanoSchedulingAndCategoryEnforcement`, `vulcanoChannelAutonomy`, `vulcanoStrategyComplianceCouncil`).
+- TypeScript: `API_TSC=0`, `WEB_TSC=0`.
+- `ghcr.io/alexbuzatto/zapsender-api:v3.8.70` (+ `:latest`) — `sha256:f22a9061a413de145c31467e325a1e480cde79d66426f2fa97772941e0904041`
+- `ghcr.io/alexbuzatto/zapsender-web:v3.8.70` (+ `:latest`) — `sha256:cd97fc2f6936e66d3bd2001f79482be13d44b84af89b208d2230037e0f31d0c2`
+- `portainer-stack-riquest.yml` (local) já apontado para `:v3.8.70`.
