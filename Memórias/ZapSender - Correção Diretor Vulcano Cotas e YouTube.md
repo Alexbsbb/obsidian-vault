@@ -910,3 +910,25 @@ origem: Antigravity
 - `ghcr.io/alexbuzatto/zapsender-web:v3.8.72` (+ `:latest`) — `sha256:460107c16c52c505e4b3c8e67e70205f938a16ac96089b41bcf8e1c33b2aa499`
 - `ghcr.io/alexbuzatto/zapsender-api:v3.8.72` (+ `:latest`) — `sha256:e75198f328d9ac4074aa8c05c290d294814f3a17c36a6cee24aabd0e91a32ba2`
 - `portainer-stack-riquest.yml` (local) já apontado para `:v3.8.72`.
+
+---
+
+## 2026-12-30 — Escritório 3D Vivo Fiel ao Diagrama Isométrico, Robôs Chibi & Mobiliário Executivo (`ZapSender v3.8.73`)
+
+- **origem:** Antigravity
+- **tags:** `[zapsender, vulcano, office-3d, webgl, isometric, chibi-robots, glass-walls, release]`
+- **commit:** `534c0af` (tag `v3.8.73`, push em `origin/main` + GHCR)
+- **motivação:** Reconstruir o motor WebGL `v3.8.72` para reproduzir fielmente o diagrama `vulcano-office-diorama.jpg` e `vulcano-cafe-lounge.jpg`, trocando o galpão aberto e os robôs escuros quadrados pela planta em diamante escalonado com divisórias de vidro, mobília executiva quente e robôs Chibi pérola arredondados.
+
+### Mudanças Aplicadas (`apps/web/src/components/video-clipping/office3d/`)
+- **[navGrid.ts](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/navGrid.ts):** grade `CELL_SIZE=0.3` sobre a planta em diamante escalonado `3×3`, máscara `isInsideBuildingFloor`, obstáculos de paredes de vidro com vãos de porta abertos (`1.6m`), suporte a `seated: false` para o Publicador sobre o pad holográfico e POIs da Copa/Lounge reposicionados sem bloquear portas.
+- **[crowdSim.ts](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/crowdSim.ts):** respeita `spot.seated` (Publicador em pé, demais 7 sentados) e inicia Hermes sobre o corredor azul neon central `(0.4, 0.4)`.
+- **[RobotCharacter3D.tsx](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/RobotCharacter3D.tsx):** robôs Chibi pérola-branco brilhantes com capacete colorido, fones redondos, visor curvo preto com olhos `^ ^` piscantes e sorriso LED, corpo/braços/pernas em cápsula, viseira holográfica AR com gráfico no Diretor Vulcano, maleta dourada + tablet ciano no Hermes e caneca de porcelana com vapor no café.
+- **[OfficeEnvironment3D.tsx](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/OfficeEnvironment3D.tsx):** planta em diamante escalonado com corredor azul neon central, divisórias de vidro fosco ciano com portais abertos (`1.6m`), paredes cutaway quentes com LED cove colorido e móveis executivos (mesas de nogueira, cadeiras de couro, estante de livros coloridos, vasos brancos com plantas, copa de espresso com vapor, sofá de couro e mesa redonda), além de `THREE.CanvasTexture` 100% client-side (zero CDN/CSP violations) para gráficos, radar, escudo Compliance, celular 9:16 `#VIRAL POP!`, quadro kanban, ondas holográficas e dock YouTube/Instagram/TikTok.
+- **[OfficeCameraControllers.tsx](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/OfficeCameraControllers.tsx) & [VulcanoLiveOffice3D.tsx](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/VulcanoLiveOffice3D.tsx):** câmera inicial isométrica `[18.2, 19.2, 18.2]` (`fov: 40`), foco nas salas sempre pelo lado aberto cutaway (`+X, +Z`), spawn `WASD` no corredor azul neon olhando para o Vulcano e botão `Visão Diagrama`.
+
+### Verificação & Imagens GHCR
+- `WEB_TSC=0`, `API_TSC=0`, `WEB_BUILD=0` (Next.js 16.3.3 Turbopack, `39/39` páginas).
+- `ghcr.io/alexbuzatto/zapsender-web:v3.8.73` (+ `:latest`) — `sha256:9117c8389895e45d8ae898829a68db7f1e9f58382c2035630f54701f69f632db`
+- `ghcr.io/alexbuzatto/zapsender-api:v3.8.73` (+ `:latest`) — `sha256:fd837bc6fa2f05c57fe0f0f47d5039219a1075d88a216ec75fc17e6c818b9f8e`
+- `portainer-stack-riquest.yml` (local) atualizado para `:v3.8.73`.
