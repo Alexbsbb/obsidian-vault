@@ -850,3 +850,34 @@ origem: Antigravity
 - `ghcr.io/alexbuzatto/zapsender-api:v3.8.70` (+ `:latest`) — `sha256:f22a9061a413de145c31467e325a1e480cde79d66426f2fa97772941e0904041`
 - `ghcr.io/alexbuzatto/zapsender-web:v3.8.70` (+ `:latest`) — `sha256:cd97fc2f6936e66d3bd2001f79482be13d44b84af89b208d2230037e0f31d0c2`
 - `portainer-stack-riquest.yml` (local) já apontado para `:v3.8.70`.
+
+
+
+---
+
+## 2026-12-30 — Agente de Melhores Horários Real, Anti-Colisão por Canal & Fim de Rajadas (`ZapSender v3.8.71`)
+
+- **origem:** Antigravity
+- **tags:** `[zapsender, vulcano, academia, agendamentos, horarios, anti-colisao, anti-rajada, youtube, release]`
+- **commit:** `2e68b52` (tag `v3.8.71`, push em `origin/main` + GHCR)
+
+### Bugs corrigidos
+1. **Horários aprendidos pela Academia ignorados no agendamento real:** `getLearnedOptimalHours` era consultado apenas para montar texto de exibição (`optimalScheduleMap`), nunca na escolha real do horário de YouTube e demais redes.
+2. **Colisão entre demandas no mesmo canal:** `getOptimalPublishTime` olhava somente o último post da demanda isolada — 5 demandas no mesmo canal (`jogadoreshistoricos`) caíam no mesmo pico.
+3. **Rajada pós-20h BRT:** `forceImmediateYtForQuota` / `forceImmediateNonYtForQuota` desligavam o agendamento após o último pico e disparavam vários uploads seguidos no mesmo minuto, estourando o limite móvel de 24h do YouTube.
+
+### Correções implementadas
+1. **[VulcanoAgentAcademyService.ts](file:///e:/ZapSender/apps/api/src/services/ai/VulcanoAgentAcademyService.ts):** `getLearnedOptimalHours` agora seleciona os melhores horários com distância mínima de `2h` e complementa com a grade da plataforma (`YOUTUBE: [12, 15, 18, 20]`, sem re-incluir horas já medidas com desempenho ruim via `!byHour.has(h)`).
+2. **[VulcanoAutonomousAgentService.ts](file:///e:/ZapSender/apps/api/src/services/ai/VulcanoAutonomousAgentService.ts):**
+   - Novos `resolveCollisionFreeChannelPublishTime` e `reserveImmediateChannelDispatch` (+ mapa `channelScheduledSlotReservations` limpo em `resetAntiDuplicationCacheForTests`).
+   - Consulta **reservas em memória + `publishedHistory` de todas as demandas do mesmo canal + posts `SCHEDULED`/`PUBLISHING`/`PUBLISHED` no Prisma** (usando `targetPlatformsJson` real do schema) para escolher o próximo horário de pico livre com espaçamento mínimo (`1.5h–3h`).
+   - Conectado no despacho real de **YouTube** e **não-YouTube** (com log `[Academia IA]` quando usa horários aprendidos), e bloqueia rajadas pós-20h (`!ytChannelPublishedRecently` / `!nonYtChannelPublishedRecently`).
+   - Preview em `getConsolidatedQueueTasks` agora usa `previewReservedByChannel` para mostrar horários distintos entre demandas do mesmo canal.
+3. **[vulcanoOptimalScheduleAndAntiCollision.test.ts](file:///e:/ZapSender/apps/api/src/services/ai/__tests__/vulcanoOptimalScheduleAndAntiCollision.test.ts):** 5 novos testes unitários cobrindo distribuição, prioridade de horários aprendidos, anti-colisão entre 3 demandas, post `SCHEDULED` no banco e anti-rajada pós-20h BRT.
+
+### Verificação & Imagens GHCR
+- Vitest: `7/7` suítes (`48/48` testes — `vulcanoOptimalScheduleAndAntiCollision`, `vulcanoSchedulingAndCategoryEnforcement`, `vulcanoMultiChannelPublisher`, `vulcanoQueueForecastAndSchedule`, `vulcanoAgentAcademy`, `vulcanoHybridScoutAndSla`, `vulcanoQueueAndSync`).
+- TypeScript: `API_TSC=0`, `WEB_TSC=0`.
+- `ghcr.io/alexbuzatto/zapsender-api:v3.8.71` (+ `:latest`) — `sha256:c01444b9974168d08724645b6b1c3741607716abde0000cd10dc3f7011d2d563`
+- `ghcr.io/alexbuzatto/zapsender-web:v3.8.71` (+ `:latest`) — `sha256:e0c1335f4fa8f9a2e2bb8f213bfaeb4c8fa7ea86e6dd4522b7dcaf31cef9bd5c`
+- `portainer-stack-riquest.yml` (local) já apontado para `:v3.8.71`.
