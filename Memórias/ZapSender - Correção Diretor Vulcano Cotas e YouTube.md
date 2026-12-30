@@ -932,3 +932,30 @@ origem: Antigravity
 - `ghcr.io/alexbuzatto/zapsender-web:v3.8.73` (+ `:latest`) — `sha256:9117c8389895e45d8ae898829a68db7f1e9f58382c2035630f54701f69f632db`
 - `ghcr.io/alexbuzatto/zapsender-api:v3.8.73` (+ `:latest`) — `sha256:fd837bc6fa2f05c57fe0f0f47d5039219a1075d88a216ec75fc17e6c818b9f8e`
 - `portainer-stack-riquest.yml` (local) atualizado para `:v3.8.73`.
+
+---
+
+## 2026-12-30 — Correção Modo Andar (WASD), Computadores em Todas as Mesas & Telas Animadas (`ZapSender v3.8.74`)
+
+- **origem:** Antigravity
+- **tags:** `[zapsender, vulcano, office-3d, wasd, animated-screens, bugfix, release]`
+- **commit:** `65d318e` (tag `v3.8.74`, push em `origin/main` + GHCR)
+
+### Causa Raiz do `Andar (WASD)` Travado & Correções
+- `VulcanoIsometricOffice.tsx` mantinha 3 loops de animação 2D SVG (`setLivePhase` 38ms, `setHermesState` 60fps, `setAudioBars`/`setRadarAngle` 280ms) rodando mesmo em `WEBGL_3D`, recriando a prop inline `onExitFirstPerson` e resetando o `useEffect` de 1ª pessoa (câmera e teclas) a cada 38ms.
+- **[VulcanoIsometricOffice.tsx](file:///e:/ZapSender/apps/web/src/components/video-clipping/VulcanoIsometricOffice.tsx):** pausa automática dos 3 loops 2D quando `renderEngine === 'WEBGL_3D'`.
+- **[navGrid.ts](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/navGrid.ts):** exportou `isInsideBuildingFloor` e adicionou `isFirstPersonWalkable` (colisão deslizante com vidros/mesas e passagem livre pelas portas `1.6m`) + obstáculo do novo hot-desk.
+- **[OfficeCameraControllers.tsx](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/OfficeCameraControllers.tsx):** `onExitRef` desacoplado das dependências `[mode, camera, gl]`, spawn em `(3.35, 1.55, 3.35)` olhando o corredor neon para o Vulcano, mapeamento por `e.code` + `e.key` com `preventDefault()` (ignora inputs), limpeza no `blur`, drag-to-look em `window`, colisão deslizante por eixo e suporte a controles virtuais.
+- **[RobotCharacter3D.tsx](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/RobotCharacter3D.tsx) & [VulcanoLiveOffice3D.tsx](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/VulcanoLiveOffice3D.tsx):** labels `<Html>` sem bloquear mouse (`disableHtmlPointer`), cliques na cena protegidos em `FIRST_PERSON`, hint movido para segunda linha do HUD (zero sobreposição) e **mini-pad de botões (`▲▼◄►⟲⟳`)** para mouse/touch.
+
+### Computadores em Todas as Mesas & Telas Animadas ao Vivo
+- **[OfficeEnvironment3D.tsx](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/OfficeEnvironment3D.tsx):**
+  - `useAnimatedOfficeTextures` com 11 `THREE.CanvasTexture` animadas via round-robin (3 por tick `~0.03s`, zero CDN/CSP): gráficos âmbar vivos, barras KPI com scanline, radar 360° girando, grade de vídeos com seletor IA, FFT verde + checks de segurança, escudo pulsante, celular `#VIRAL POP!` ciclando legendas, **timeline NLE com playhead**, **editor de copy com digitação ao vivo**, **stream de comentários + corações subindo** e **ondas holográficas viajando**.
+  - `DesktopWorkstationRig` instalado em todas as mesas (`executive`, `dual`, `triple`, `edit`, `imac`, `social`), púlpito duplo baixo no Publicador, laptop na Copa e novo **hot-desk coworking** com 2 monitores no canto livre do foyer.
+
+### Verificação & Imagens GHCR
+- `WEB_TSC=0`, `API_TSC=0`, `WEB_BUILD=0` (Next.js 16.3.3 Turbopack, `39/39` páginas).
+- `WORKTREE_CLEANED=OK`.
+- `ghcr.io/alexbuzatto/zapsender-web:v3.8.74` (+ `:latest`) — `sha256:701c9a5740515fa9bf9621cee3f5fb51d028d697162b41cca98ecc63ef1c7951`
+- `ghcr.io/alexbuzatto/zapsender-api:v3.8.74` (+ `:latest`) — `sha256:19484cd356de2d5d44aefb16e22a3bc0ad7ce9bf7b426b59c8c588552e7a7a8a`
+- `portainer-stack-riquest.yml` (local) atualizado para `:v3.8.74`.
