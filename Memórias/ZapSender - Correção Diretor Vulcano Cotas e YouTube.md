@@ -982,3 +982,27 @@ origem: Antigravity
 - `ghcr.io/alexbuzatto/zapsender-web:v3.8.75` (+ `:latest`) — `sha256:158fbeb7d01ef5136c0941bd96a5fb2717a7338a45b87720de334327c32ca0b6`
 - `ghcr.io/alexbuzatto/zapsender-api:v3.8.75` (+ `:latest`) — `sha256:906d7e0c4ad79ba0b96d43f71f3f1e5c0dfdf3b46a0f61d65dd2591b432f77c9`
 - `portainer-stack-riquest.yml` (local) atualizado para `:v3.8.75`.
+
+
+---
+
+## 2026-12-30 — Panteão Mitológico + Crachás Flutuantes 3D + 4º Cenário `3D Estúdio Sims` (`ZapSender v3.8.76`)
+
+- **origem:** Antigravity
+- **tags:** `[zapsender, vulcano, office-3d, pantheon, sims-studio, stylized-humans, loft, release]`
+- **commit:** `a567173` (tag `v3.8.76`, push em `origin/main` + GHCR)
+
+### O que foi entregue
+- **Panteão Mitológico & Crachás Flutuantes 3D:**
+  - [vulcanoPantheon.ts](file:///e:/ZapSender/apps/web/src/components/video-clipping/vulcanoPantheon.ts): mapeamento canônico de nomes mitológicos (Vulcano, Hermes, Argos, Têmis, Cronos, Apolo, Atena, Afrodite, Íris), funções e paletas integrado na UI (`VulcanoIsometricOffice.tsx`, `VulcanoAgentWarRoom.tsx`, `VulcanoAgentAcademyPanel.tsx`), no backend (`VulcanoAgentAcademyService.ts`) e nos crachás flutuantes 3D (`RobotCharacter3D.tsx`, `ArenaRobotCharacter3D.tsx`, `SimsHumanCharacter3D.tsx`).
+- **4º Cenário `3D Estúdio Sims` (Humanos Estilizados & Loft Arquitetônico):**
+  - [SimsHumanCharacter3D.tsx](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/SimsHumanCharacter3D.tsx): 9 personagens humanos estilizados em 3D (aparência, cabelos, roupas, acessórios, postura sentada/em pé e animações ao vivo) sem dependências externas.
+  - [SimsStudioEnvironment3D.tsx](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/SimsStudioEnvironment3D.tsx): loft arquitetônico ensolarado (golden hour) com piso carvalho/cimento queimado, janelas panorâmicas com skyline, áreas de trabalho clicáveis, copa/lounge e 28 `THREE.CanvasTexture` 100% procedurais (CSP-safe, zero CDN, `.dispose()` completo).
+  - [simsNavGrid.ts](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/simsNavGrid.ts), [navGrid.ts](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/navGrid.ts), [crowdSim.ts](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/crowdSim.ts), [OfficeCameraControllers.tsx](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/OfficeCameraControllers.tsx), [VulcanoLiveOffice3D.tsx](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/VulcanoLiveOffice3D.tsx) & [VulcanoIsometricOffice.tsx](file:///e:/ZapSender/apps/web/src/components/video-clipping/VulcanoIsometricOffice.tsx): variante `'SIMS_STUDIO'` integrada com navegação A*, caminhada em 1ª pessoa (`WASD`), câmera `Visão Estúdio` e 4º botão seletor `3D Estúdio Sims`.
+
+### Verificação & Imagens GHCR
+- CSP Audit: `0` URLs externas (`http://`/`https://`), `0` Drei `<Text>`, `0` `<Environment>`, `28/28` `CanvasTexture`s com `.dispose()`.
+- `WEB_TSC=0`, `API_TSC=0`, Vitest (`vulcanoAgentAcademy.test.ts`): `10/10` passando, `WEB_BUILD=0` (Next.js 16.3.3 Turbopack, `39/39` páginas).
+- `WORKTREE_CLEANED=OK`.
+- `ghcr.io/alexbuzatto/zapsender-web:v3.8.76` (+ `:latest`) — `sha256:1e36aa8fd497de19ffde59ae4dea88408feff5f6b63d07612bf6b20eaac75abe`
+- `ghcr.io/alexbuzatto/zapsender-api:v3.8.76` (+ `:latest`) — `sha256:27bcbfa2fa6f23bb70399d2cb928ee27eded8f308dfbb314cfeb37ff2096f2cf`
