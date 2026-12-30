@@ -881,3 +881,32 @@ origem: Antigravity
 - `ghcr.io/alexbuzatto/zapsender-api:v3.8.71` (+ `:latest`) — `sha256:c01444b9974168d08724645b6b1c3741607716abde0000cd10dc3f7011d2d563`
 - `ghcr.io/alexbuzatto/zapsender-web:v3.8.71` (+ `:latest`) — `sha256:e0c1335f4fa8f9a2e2bb8f213bfaeb4c8fa7ea86e6dd4522b7dcaf31cef9bd5c`
 - `portainer-stack-riquest.yml` (local) já apontado para `:v3.8.71`.
+
+
+
+---
+
+## 2026-12-30 — Escritório 3D Vivo em WebGL (`ZapSender v3.8.72`)
+
+- **origem:** Antigravity
+- **tags:** `[zapsender, vulcano, office-3d, webgl, threejs, r3f, astar, wasd, release]`
+- **commit:** `5b76a24` (tag `v3.8.72`, push em `origin/main` + GHCR)
+- **inspiração conceitual:** `vitormenoli/agent-office-3d` (reimplementado 100% procedural e original para os agentes do Vulcano, zero assets `.glb` ou CDNs externos — 100% compatível com a CSP restrita do Next.js).
+
+### Arquitetura modular (`apps/web/src/components/video-clipping/office3d/`)
+- **[navGrid.ts](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/navGrid.ts):** layout completo (`22m × 20m`), 8 estações (`director`, `scout`, `compliance`, `supoclip`, `copywriter`, `publisher`, `community`, `algorithm`), 10 POIs de café/lounge/holo-table, obstáculos estáticos e **pathfinding A*** 8-direcional com prevenção de corte de quina.
+- **[crowdSim.ts](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/crowdSim.ts):** simulação em tempo real (9 personagens: 8 agentes + Hermes) com separação entre avatares, pausas autônomas para café/sofá/holo-table (até 3 agentes ociosos no modo `WORK`, todos no modo `CAFE`), celebração com confete ao finalizar etapa e despacho rápido do Hermes (`2.45 m/s`) levando cubo de dados luminoso até a estação ativa.
+- **[RobotCharacter3D.tsx](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/RobotCharacter3D.tsx):** robôs/androides articulados estilizados em Three.js puro (piscar LED natural, digitação rápida, caneca com vapor animado no café, caminhada, sentar na cadeira, confete 3D, coroa tripla no Diretor Vulcano, acabamento pérola/ouro + cubo luminoso no Hermes) e badges `<Html>` sem fontes CDN.
+- **[OfficeEnvironment3D.tsx](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/OfficeEnvironment3D.tsx):** sede cyber-executiva 3D procedural com 8 estações clicáveis (monitor vertical 9:16 com barra de progresso no SupoClip, telões laterais no Vulcano), mesa holográfica giratória central, bar de café espresso com vapor, sofá lounge, plantas e racks de servidor com LEDs piscando.
+- **[OfficeCameraControllers.tsx](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/OfficeCameraControllers.tsx):** câmera **Orbital 360°** com voo suave ao clicar no agente/sala, modo **Seguir Hermes** e modo **1ª Pessoa (`WASD`/Setas + arrastar mouse para olhar + `ESC`)**.
+- **[VulcanoLiveOffice3D.tsx](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/VulcanoLiveOffice3D.tsx):** detector WebGL, `SceneErrorBoundary`, HUD superior (câmera + ocupação em tempo real) e barra inferior de foco rápido nas 8 salas + Café.
+- **[VulcanoIsometricOffice.tsx](file:///e:/ZapSender/apps/web/src/components/video-clipping/VulcanoIsometricOffice.tsx):** importação dinâmica `next/dynamic(..., { ssr: false })` e toggle **`Mundo 3D Vivo` / `Diorama 2.5D`** (padrão: `Mundo 3D Vivo`), preservando integralmente chat ao vivo, modais de sala, cotas e Telegram.
+
+### Dependências adicionadas (`apps/web/package.json` + `package-lock.json`)
+- `three@0.188.0`, `@react-three/fiber@9.8.2`, `@react-three/drei@10.7.9`, `@types/three@0.188.0` (sem conflitos com React 19.2.8).
+
+### Verificação & Imagens GHCR
+- `WEB_TSC=0`, `WEB_BUILD=0` (Next.js 16.3.3 Turbopack, `39/39` páginas), `API_TSC=0`.
+- `ghcr.io/alexbuzatto/zapsender-web:v3.8.72` (+ `:latest`) — `sha256:460107c16c52c505e4b3c8e67e70205f938a16ac96089b41bcf8e1c33b2aa499`
+- `ghcr.io/alexbuzatto/zapsender-api:v3.8.72` (+ `:latest`) — `sha256:e75198f328d9ac4074aa8c05c290d294814f3a17c36a6cee24aabd0e91a32ba2`
+- `portainer-stack-riquest.yml` (local) já apontado para `:v3.8.72`.
