@@ -1006,3 +1006,27 @@ origem: Antigravity
 - `WORKTREE_CLEANED=OK`.
 - `ghcr.io/alexbuzatto/zapsender-web:v3.8.76` (+ `:latest`) — `sha256:1e36aa8fd497de19ffde59ae4dea88408feff5f6b63d07612bf6b20eaac75abe`
 - `ghcr.io/alexbuzatto/zapsender-api:v3.8.76` (+ `:latest`) — `sha256:27bcbfa2fa6f23bb70399d2cb928ee27eded8f308dfbb314cfeb37ff2096f2cf`
+
+---
+
+## 2026-12-31 — Modo Tela Cheia (Fullscreen) em Todos os 4 Cenários (`ZapSender v3.8.77`)
+
+- **origem:** Antigravity
+- **tags:** `[zapsender, vulcano, office-3d, fullscreen, diorama, release]`
+- **commit:** `316c2a3` (tag `v3.8.77`, push em `origin/main` + GHCR)
+
+### O que foi entregue
+- **[VulcanoLiveOffice3D.tsx](file:///e:/ZapSender/apps/web/src/components/video-clipping/office3d/VulcanoLiveOffice3D.tsx):**
+  - Props `isFullscreen` e `onToggleFullscreen`, expandindo o `<Canvas>` WebGL para `100%` da viewport (`w-full h-full rounded-none`) com disparo automático de `resize` (imediato via `requestAnimationFrame` + `120ms`).
+  - Botão **`Tela Cheia`** / **`Sair Tela Cheia`** integrado na barra HUD superior ao lado do botão de reset da visão.
+- **[VulcanoIsometricOffice.tsx](file:///e:/ZapSender/apps/web/src/components/video-clipping/VulcanoIsometricOffice.tsx):**
+  - Fullscreen nativo via Fullscreen API (`requestFullscreen` / `webkitRequestFullscreen` / `exitFullscreen`) com fallback CSS automático (`fixed inset-0 z-[9990] w-screen h-screen`) e sincronização de `fullscreenchange` / `ESC` (respeitando `e.defaultPrevented` para o `ESC` do modo `WASD`).
+  - Botão **`Tela Cheia`** na barra principal e botão flutuante sobre o **`Diorama 2.5D`**, além de **barra superior compacta em tela cheia** para alternar entre **`3D Executivo`**, **`3D Cyber Arena`**, **`3D Estúdio Sims`**, **`Diorama 2.5D`**, **`WORK`/`CAFE`** e **`Sair Tela Cheia (ESC)`** sem sair do modo.
+  - Helpers `openRoomInspector` e `openCafeInspector`: ao clicar em uma sala/zona durante o fullscreen nativo, sai automaticamente do Top Layer do navegador antes de abrir o modal de inspeção.
+
+### Verificação & Imagens GHCR
+- `WEB_TSC=0`, `API_TSC=0`, `WEB_BUILD=0` (Next.js 16.3.3 Turbopack, `39/39` páginas).
+- `WORKTREE_CLEANED=OK`.
+- `ghcr.io/alexbuzatto/zapsender-web:v3.8.77` (+ `:latest`) — `sha256:b9ba7c33c5a1479978bd3646cdb807730b7e201d9600ca8dba693cfe64cb7c11`
+- `ghcr.io/alexbuzatto/zapsender-api:v3.8.77` (+ `:latest`) — `sha256:c8714cd1d0834e956605a380e47f42a5129805e872ea5a6fc04af84b4598fb37`
+- `portainer-stack-riquest.yml` (local) atualizado para `:v3.8.77`.
