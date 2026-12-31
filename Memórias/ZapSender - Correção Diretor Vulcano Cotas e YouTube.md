@@ -1030,3 +1030,21 @@ origem: Antigravity
 - `ghcr.io/alexbuzatto/zapsender-web:v3.8.77` (+ `:latest`) — `sha256:b9ba7c33c5a1479978bd3646cdb807730b7e201d9600ca8dba693cfe64cb7c11`
 - `ghcr.io/alexbuzatto/zapsender-api:v3.8.77` (+ `:latest`) — `sha256:c8714cd1d0834e956605a380e47f42a5129805e872ea5a6fc04af84b4598fb37`
 - `portainer-stack-riquest.yml` (local) atualizado para `:v3.8.77`.
+
+
+## Release v3.8.78 — Agente Íris Anti-Embate & ❤️ + Escritório 3D Vivo (Sala de Reuniões Real com IA, Sala de Jogos, Descanso Automático e Bate-Papo Dinâmico)
+- **Data:** 2026-12-31
+- **Commit / Tag:** `01db391` / `v3.8.78`
+- **Agente Íris (`VulcanoAutonomousAgentService.ts` + UI):**
+  - Reações mínimas `LIKED_ONLY` agora incluem coração (`❤️`) em todos os tons de vídeo (compensando a limitação oficial da YouTube Data API v3, que não expõe endpoint nativo para curtir nem dar creator heart em comentários).
+  - Nova ação **`IGNORED_CRITICISM`** para críticas, provocações, ironias e debates combativos: **nunca responde, nunca concorda automaticamente, nunca manda ❤️/emoji e nunca oculta/censura** (apenas ignora em silêncio e registra em `processedCommentIds` sem gastar cota).
+  - Prompt e fallback determinístico blindados (inclusive para perguntas retóricas críticas com `?`).
+  - UI do modal da Comunidade atualizada com badge `🧘 Sem Embate (Crítica Ignorada)` e contador `ignoredCriticismCount`.
+- **Reunião Estratégica Real com IA (`VulcanoStrategyMeetingService.ts` + rotas `GET/POST /api/video/vulcano/strategy-meeting`):**
+  - Reúne métricas reais (demandas ativas, fila, cotas diárias, top vídeo/views, horários de pico e bloqueios), faz 1 chamada leve à cascata de IA (com fallback determinístico rico) e gera conversa entre **Vulcano, Atena, Apolo, Têmis e Orion** + decisões táticas persistidas em `vulcano-strategy-meetings.json` (janela visual ativa de 75s + cooldown periódico de 4h).
+- **Escritório 3D Vivo em 3 Estados (`WORK` ↔ `MEETING` ↔ `CAFE`):**
+  - Descanso automático corrigido em `VulcanoIsometricOffice.tsx`: quando não há ciclo/corte rodando e os buffers já estão abastecidos ou cota do dia atingida, todos os agentes ociosos — **inclusive Vulcano e Hermes** — vão descansar/jogar e voltam na hora se um ciclo iniciar.
+  - Novo `officeBanterEngine.ts` (zero tokens) gerando conversas vivas nos balões 3D e no painel direito do modo `CAFE`, misturando dados reais do canal com resenha de café/ping-pong/fliperama.
+  - No **`3D Estúdio Sims`**: nova **Sala de Reuniões Estratégica** envidraçada (mesa de conferência, 5 cadeiras para o conselho, telão animado `boardroomScreen`) e **Sala de Jogos** (mesa de ping-pong com bolinha laranja quicando, fliperama retrô neon `arcadeScreen`, console TV `gamingTvScreen` + pufe), mais animações humanas dedicadas (`meeting`, `pingpong`, `arcade`, `gaming`) e raquete/controle 3D.
+  - Todos os 3 mundos WebGL 3D receberam `REUNIÃO`, `JOGOS` (no Sims), botões `[WORK]`, `[MEETING]`, `[CAFE]`, `Convocar Reunião (IA)` e modo `Auto` (inclusive em Tela Cheia).
+- **Verificações:** `API_TSC=0`, `WEB_TSC=0`, Vitest `28/28` (4 suites), `WEB_BUILD=0` (`39/39` rotas), `0` violações de CSP.
