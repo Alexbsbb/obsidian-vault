@@ -1048,3 +1048,13 @@ origem: Antigravity
   - No **`3D Estúdio Sims`**: nova **Sala de Reuniões Estratégica** envidraçada (mesa de conferência, 5 cadeiras para o conselho, telão animado `boardroomScreen`) e **Sala de Jogos** (mesa de ping-pong com bolinha laranja quicando, fliperama retrô neon `arcadeScreen`, console TV `gamingTvScreen` + pufe), mais animações humanas dedicadas (`meeting`, `pingpong`, `arcade`, `gaming`) e raquete/controle 3D.
   - Todos os 3 mundos WebGL 3D receberam `REUNIÃO`, `JOGOS` (no Sims), botões `[WORK]`, `[MEETING]`, `[CAFE]`, `Convocar Reunião (IA)` e modo `Auto` (inclusive em Tela Cheia).
 - **Verificações:** `API_TSC=0`, `WEB_TSC=0`, Vitest `28/28` (4 suites), `WEB_BUILD=0` (`39/39` rotas), `0` violações de CSP.
+
+
+## Release v3.8.79 — Mesa de Reunião Completa para Todos os 9 Agentes (incluindo Hermes)
+- **Data:** 2026-12-31
+- Ampliada a Sala de Reuniões do `3D Estúdio Sims` (`4.2m × 1.2m`, divisória norte `6.0m`, telão `3.35m × 1.4m`, tapete `6.4m × 4.2m`) com **9 cadeiras dedicadas** (Vulcano na cabeceira + 4 no lado norte incluindo **Hermes** + 4 no lado sul).
+- Adicionados 4 POIs extras (`holo-6..9`) em `EXECUTIVE_CHIBI` e `CYBER_ARENA` para comportar os 9 agentes também nesses cenários.
+- `crowdSim.ts` agora leva todos os 8 especialistas ociosos + **Hermes** para a mesa de reunião e conta `hermes` no indicador `em reunião`.
+- `SimsHumanCharacter3D.tsx`: Hermes só segura tablet/pose de entrega quando está em `idle`/`deliver` ou carregando pacote, ficando natural sentado na reunião, no café e nos jogos.
+- `VulcanoStrategyMeetingService.ts` e `VulcanoAgentWarRoom.tsx` expandidos para aceitar os 9 `speakerCode`s (`director`, `algorithm`, `copywriter`, `compliance`, `scout`, `supoclip`, `community`, `publisher`, `hermes`).
+- Verificações: `API_TSC=0`, `WEB_TSC=0`, Vitest `13/13`, `WEB_BUILD=0` (`39/39` rotas).
