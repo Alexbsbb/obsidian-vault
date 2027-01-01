@@ -1058,3 +1058,12 @@ origem: Antigravity
 - `SimsHumanCharacter3D.tsx`: Hermes só segura tablet/pose de entrega quando está em `idle`/`deliver` ou carregando pacote, ficando natural sentado na reunião, no café e nos jogos.
 - `VulcanoStrategyMeetingService.ts` e `VulcanoAgentWarRoom.tsx` expandidos para aceitar os 9 `speakerCode`s (`director`, `algorithm`, `copywriter`, `compliance`, `scout`, `supoclip`, `community`, `publisher`, `hermes`).
 - Verificações: `API_TSC=0`, `WEB_TSC=0`, Vitest `13/13`, `WEB_BUILD=0` (`39/39` rotas).
+
+
+## Release v3.8.80 — Limite Global de 1 Download Simultâneo no SupoClip + Cadência Anti-Rajada (12s)
+- **Data:** 2027-01-01
+- **Motivo:** logs reais da VPS mostraram 3 downloads disparando no mesmo segundo (`04:24:46`), acelerando bloqueio anti-bot do YouTube (`Sign in to confirm you're not a bot`) mesmo com `supoclip_pot_provider` (`bgutil 2.0.2`) saudável.
+- **`SupoClipIntegrationService.ts`:** fila global serializada (`runSerializedTaskDispatch`) + verificação remota de tarefas em `pending`/`downloading`/`queued` (`waitForRemoteDownloadSlot`, padrão `SUPOCLIP_MAX_CONCURRENT_DOWNLOADS=1`) + intervalo mínimo de `12s` (`SUPOCLIP_CREATE_TASK_MIN_INTERVAL_MS=12000`) antes de cada `POST /tasks/`.
+- **`vulcanoAutonomousScheduler.ts`:** trocado `Promise.allSettled` por execução sequencial estrita (`for`), com `break` assim que 1 demanda conclui com sucesso ou fica renderizando no SupoClip (mantendo rotação imediata em falha).
+- **`VulcanoAutonomousAgentService.ts`:** `MAX_PARALLEL_CYCLES` e `maxSupoClipPrefillConcurrency` padrão alterados para `1`, e `preFillDemandBuffersInParallel`/`triggerParallelCycles` executados sequencialmente.
+- **Testes:** nova suite `supoClipThrottle.test.ts` (3/3); total `21/21` testes passando, `API_TSC=0`, `WEB_TSC=0`, `WEB_BUILD=0` (`39/39` rotas).
